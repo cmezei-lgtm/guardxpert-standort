@@ -287,8 +287,6 @@ const STOERFALL = [
   { name: "BYK-Chemie Wesel", lat: 51.658, lng: 6.620, ort: "Wesel", klasse: "obere" },
   { name: "Henkel Düsseldorf", lat: 51.230, lng: 6.800, ort: "Düsseldorf", klasse: "obere" },
   { name: "Axalta Wuppertal", lat: 51.250, lng: 7.150, ort: "Wuppertal", klasse: "obere" },
-  { name: "Clariant Gendorf (Grenznähe)", lat: 48.410, lng: 12.720, ort: "Burgkirchen", klasse: "obere" },
-  { name: "BASF Ludwigshafen (Grenznähe)", lat: 49.496, lng: 8.430, ort: "Ludwigshafen", klasse: "obere" },
   { name: "Evonik Krefeld", lat: 51.333, lng: 6.560, ort: "Krefeld", klasse: "obere" },
   { name: "Currenta Dormagen", lat: 51.100, lng: 6.830, ort: "Dormagen", klasse: "obere" },
   { name: "Currenta Krefeld-Uerdingen", lat: 51.350, lng: 6.650, ort: "Krefeld", klasse: "obere" },
