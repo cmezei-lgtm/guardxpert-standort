@@ -355,8 +355,8 @@ renderStoerfall();
 
 
 // Erdbebenzonen RLP
-const quakeRlp = L.tileLayer.wms('https://www.geoportal.rlp.de/mapbender/php/wms.php', {
-  layers: '27741',
+const quakeRlp = L.tileLayer.wms('https://mapserver.lgb-rlp.de/cgi-bin/mc_erdbeben', {
+  layers: 'Erdbebenzonen',
   styles: '',
   version: '1.1.1',
   format: 'image/png',
