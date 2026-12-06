@@ -1,4 +1,4 @@
-// Statische und konfigurierbare Layer-Daten
+// Statische Layer-Daten
 
 const NUCLEAR_SITES = [
   { name: "Zwischenlager Gorleben", lat: 53.048, lng: 11.345, type: "Zwischenlager" },
@@ -22,19 +22,29 @@ const AIRPORTS = [
   { name: "Stuttgart (STR)", lat: 48.690, lng: 9.222 }
 ];
 
-// Vereinfachte Erdbebenzonen (nur Beispiel-Polygone für Zone 2/3-Gebiete)
 const EARTHQUAKE_ZONES = {
   type: "FeatureCollection",
   features: [
     {
       type: "Feature",
       properties: { zone: 3, name: "Kölner Bucht" },
-      geometry: { type: "Polygon", coordinates: [[[6.7,50.7],[7.2,50.9],[7.0,51.1],[6.5,50.9],[6.7,50.7]]] }
+      geometry: { type: "Polygon", coordinates: [[[6.4,50.6],[7.4,50.6],[7.4,51.2],[6.4,51.2],[6.4,50.6]]] }
     },
     {
       type: "Feature",
-      properties: { zone: 3, name: "Schwäbische Alb" },
-      geometry: { type: "Polygon", coordinates: [[[8.9,48.1],[9.4,48.3],[9.2,48.5],[8.7,48.3],[8.9,48.1]]] }
+      properties: { zone: 3, name: "Schwäbische Alb / Albstadt" },
+      geometry: { type: "Polygon", coordinates: [[[8.7,48.0],[9.6,48.0],[9.6,48.6],[8.7,48.6],[8.7,48.0]]] }
+    },
+    {
+      type: "Feature",
+      properties: { zone: 2, name: "Oberrheingraben (Süd)" },
+      geometry: { type: "Polygon", coordinates: [[[7.4,47.6],[8.2,47.6],[8.2,48.4],[7.4,48.4],[7.4,47.6]]] }
     }
   ]
 };
+
+const RAIL_LINES = [
+  [[53.55,10.0],[52.52,9.99],[51.34,9.49],[50.11,8.68],[49.0,8.4],[48.14,11.58]],
+  [[51.23,6.77],[50.94,6.96],[50.11,8.68],[49.87,8.65],[49.0,8.4]],
+  [[52.52,13.41],[52.39,13.07],[51.34,12.37],[50.98,11.03],[50.11,8.68]]
+];
