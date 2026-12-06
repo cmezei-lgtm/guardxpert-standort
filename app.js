@@ -44,13 +44,14 @@ NUCLEAR_SITES.forEach(s => {
 });
 
 AIRPORTS.forEach(a => {
+  const isMil = a.type === "Militär";
   const m = L.circleMarker([a.lat, a.lng], {
-    radius: 7,
-    color: '#1d4ed8',
-    fillColor: '#3b82f6',
+    radius: isMil ? 7 : 6,
+    color: isMil ? '#7c3aed' : '#1d4ed8',
+    fillColor: isMil ? '#a78bfa' : '#3b82f6',
     fillOpacity: 0.85,
     weight: 2
-  }).bindPopup(`<b>${a.name}</b><br>Flughafen`);
+  }).bindPopup(`<b>${a.name}</b><br>${a.type || "Flughafen"}`);
   layers.airports.addLayer(m);
 });
 
