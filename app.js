@@ -35,7 +35,7 @@ layers.waldbrand.addLayer(wbiNote);
 // Erdbebenzonen
 // Erdbebenzonen NRW (WMS)
 const quakeWms = L.tileLayer.wms('https://www.wms.nrw.de/gd/erdbeben', {
-  layers: '0',
+  layers: 'Erdbebenzonen',
   format: 'image/png',
   transparent: true,
   opacity: 0.55,
