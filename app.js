@@ -188,7 +188,7 @@ layers.rail.addLayer(railWms);
 const LEGENDS = {
   flood: '<span style="color:#3b82f6">■</span> HQ100-Überflutungsgebiete',
   quake: '<span style="color:#9ca3af">■</span> Zone 0 &nbsp; <span style="color:#facc15">■</span> Zone 1 &nbsp; <span style="color:#f97316">■</span> Zone 2 &nbsp; <span style="color:#ef4444">■</span> Zone 3',
-  nuclear: '<span style="color:#ef4444">●</span> Nukleare Standorte',
+  nuclear: '<span style="color:#ef4444">●</span> Nukleare Standorte (inkl. Grenz-AKWs)',
   airports: '<span style="color:#3b82f6">●</span> Verkehr &nbsp; <span style="color:#a78bfa">●</span> Militär',
   rail: 'Schienennetz NRW',
   starkregen: 'Überflutungstiefen (dunkler = tiefer)',
