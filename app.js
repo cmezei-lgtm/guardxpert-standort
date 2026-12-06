@@ -61,7 +61,7 @@ const approachLayer = L.geoJSON(APPROACH_AREAS, {
     color: '#4f46e5',
     weight: 2,
     fillColor: '#6366f1',
-    fillOpacity: 0.4
+    fillOpacity: 0.45
   },
   onEachFeature: (f, layer) => {
     layer.bindPopup(`<b>Anfluggebiet</b><br>${f.properties.name}<br>Richtung ca. ${f.properties.bearing}°`);
