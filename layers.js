@@ -32,6 +32,7 @@ const AIRPORTS = [
   { name: "Karlsruhe/Baden-Baden (FKB)", lat: 48.779, lng: 8.081, type: "Verkehr" },
   { name: "Memmingen (FMM)", lat: 47.989, lng: 10.240, type: "Verkehr" },
   { name: "Friedrichshafen (FDH)", lat: 47.671, lng: 9.511, type: "Verkehr" },
+  { name: "Mönchengladbach (MGL)", lat: 51.230, lng: 6.504, type: "Verkehr" },
   { name: "Ramstein Air Base", lat: 49.437, lng: 7.600, type: "Militär" },
   { name: "Spangdahlem Air Base", lat: 49.973, lng: 6.693, type: "Militär" },
   { name: "Büchel (Luftwaffe)", lat: 50.174, lng: 7.063, type: "Militär" },
@@ -41,7 +42,8 @@ const AIRPORTS = [
   { name: "Ingolstadt/Manching", lat: 48.716, lng: 11.534, type: "Militär" },
   { name: "Wittmundhafen (Luftwaffe)", lat: 53.548, lng: 7.667, type: "Militär" },
   { name: "Schleswig (Jagel)", lat: 54.459, lng: 9.516, type: "Militär" },
-  { name: "Holzdorf (Luftwaffe)", lat: 51.768, lng: 13.168, type: "Militär" }
+  { name: "Holzdorf (Luftwaffe)", lat: 51.768, lng: 13.168, type: "Militär" },
+  { name: "Geilenkirchen (NATO)", lat: 50.961, lng: 6.042, type: "Militär" }
 ];
 
 const EARTHQUAKE_ZONES = {
