@@ -13,7 +13,8 @@ const layers = {
   rail: L.layerGroup(),
   waldbrand: L.layerGroup(),
   starkregen: L.layerGroup(),
-  klimaatlas: L.layerGroup()
+  klimaatlas: L.layerGroup(),
+  bergbau: L.layerGroup()
 };
 
 // Hochwasser: vorerst Hinweis (WMS aktuell nicht stabil erreichbar)
@@ -44,6 +45,16 @@ const klimaatlasWms = L.tileLayer.wms('https://www.wms.nrw.de/umwelt/klimaanpass
   attribution: 'Waldbrandgefahr: LANUV Klimaatlas NRW'
 });
 layers.klimaatlas.addLayer(klimaatlasWms);
+// Bergbauberechtigungen NRW
+const bergbauWms = L.tileLayer.wms('https://www.wms.nrw.de/wms/bebu', {
+  layers: '0,1,2,3,4,5,6',
+  format: 'image/png',
+  transparent: true,
+  opacity: 0.5,
+  attribution: 'Bergbauberechtigungen: Bezirksregierung Arnsberg'
+});
+layers.bergbau.addLayer(bergbauWms);
+
 
 
 
@@ -107,6 +118,7 @@ document.getElementById('ly-rail').addEventListener('change', e => toggle(layers
 document.getElementById('ly-waldbrand').addEventListener('change', e => toggle(layers.waldbrand, e.target.checked));
 document.getElementById('ly-starkregen').addEventListener('change', e => toggle(layers.starkregen, e.target.checked));
 document.getElementById('ly-klimaatlas').addEventListener('change', e => toggle(layers.klimaatlas, e.target.checked));
+document.getElementById('ly-bergbau').addEventListener('change', e => toggle(layers.bergbau, e.target.checked));
 
 function toggle(layer, on) {
   if (on) map.addLayer(layer);
