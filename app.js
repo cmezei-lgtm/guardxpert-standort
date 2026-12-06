@@ -12,7 +12,8 @@ const layers = {
   airports: L.layerGroup(),
   rail: L.layerGroup(),
   waldbrand: L.layerGroup(),
-  starkregen: L.layerGroup()
+  starkregen: L.layerGroup(),
+  klimaatlas: L.layerGroup()
 };
 
 // Hochwasser: vorerst Hinweis (WMS aktuell nicht stabil erreichbar)
@@ -34,6 +35,16 @@ const starkregenWms = L.tileLayer.wms('https://sgx.geodatenzentrum.de/wms_starkr
   attribution: 'Starkregen: BKG Hinweiskarte'
 });
 layers.starkregen.addLayer(starkregenWms);
+// Klimaatlas NRW – Waldbrandgefahr (Tage mit Index ≥ 4)
+const klimaatlasWms = L.tileLayer.wms('https://www.wms.nrw.de/umwelt/klimaanpassung_wald', {
+  layers: '79',
+  format: 'image/png',
+  transparent: true,
+  opacity: 0.6,
+  attribution: 'Waldbrandgefahr: LANUV Klimaatlas NRW'
+});
+layers.klimaatlas.addLayer(klimaatlasWms);
+
 
 
 // Erdbebenzonen
@@ -95,6 +106,7 @@ document.getElementById('ly-airports').addEventListener('change', e => toggle(la
 document.getElementById('ly-rail').addEventListener('change', e => toggle(layers.rail, e.target.checked));
 document.getElementById('ly-waldbrand').addEventListener('change', e => toggle(layers.waldbrand, e.target.checked));
 document.getElementById('ly-starkregen').addEventListener('change', e => toggle(layers.starkregen, e.target.checked));
+document.getElementById('ly-klimaatlas').addEventListener('change', e => toggle(layers.klimaatlas, e.target.checked));
 
 function toggle(layer, on) {
   if (on) map.addLayer(layer);
