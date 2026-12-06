@@ -174,9 +174,10 @@ map.on('click', e => {
 // Schienennetz NRW
 const railWms = L.tileLayer.wms('https://www.wms.nrw.de/geobasis/wms_nw_inspire-verkehrsnetze_atkis-basis-dlm', {
   layers: 'TN.RailTransportNetwork.RailwayLink',
+  styles: '',
   format: 'image/png',
   transparent: true,
-  opacity: 0.8,
+  opacity: 0.85,
   attribution: 'Schienennetz: Geobasis NRW (INSPIRE)'
 });
 layers.rail.addLayer(railWms);
