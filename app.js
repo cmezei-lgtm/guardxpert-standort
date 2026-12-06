@@ -271,12 +271,22 @@ function updateLegend() {
 // Störfallbetriebe (Auswahl NRW)
 const STOERFALL = [
   { name: "3M Deutschland", lat: 51.168, lng: 6.930, ort: "Hilden", klasse: "obere" },
-  { name: "Currenta Leverkusen", lat: 51.016, lng: 6.987, ort: "Leverkusen", klasse: "obere" },
-  { name: "Bayer Leverkusen", lat: 51.015, lng: 6.990, ort: "Leverkusen", klasse: "obere" },
+  { name: "Currenta / Bayer Leverkusen", lat: 51.016, lng: 6.987, ort: "Leverkusen", klasse: "obere" },
   { name: "Evonik Marl", lat: 51.690, lng: 7.100, ort: "Marl", klasse: "obere" },
-  { name: "BASF Schwarzheide (Grenznähe)", lat: 51.480, lng: 13.890, ort: "Schwarzheide", klasse: "obere" },
   { name: "INOVYN Rheinberg", lat: 51.547, lng: 6.600, ort: "Rheinberg", klasse: "obere" },
-  { name: "LyondellBasell Wesseling", lat: 50.825, lng: 6.980, ort: "Wesseling", klasse: "obere" }
+  { name: "LyondellBasell Wesseling", lat: 50.825, lng: 6.980, ort: "Wesseling", klasse: "obere" },
+  { name: "Brenntag Duisburg", lat: 51.400, lng: 6.750, ort: "Duisburg", klasse: "obere" },
+  { name: "BYK-Chemie Wesel", lat: 51.658, lng: 6.620, ort: "Wesel", klasse: "obere" },
+  { name: "Henkel Düsseldorf", lat: 51.230, lng: 6.800, ort: "Düsseldorf", klasse: "obere" },
+  { name: "Axalta Wuppertal", lat: 51.250, lng: 7.150, ort: "Wuppertal", klasse: "obere" },
+  { name: "Clariant Gendorf (Grenznähe)", lat: 48.410, lng: 12.720, ort: "Burgkirchen", klasse: "obere" },
+  { name: "BASF Ludwigshafen (Grenznähe)", lat: 49.496, lng: 8.430, ort: "Ludwigshafen", klasse: "obere" },
+  { name: "Evonik Krefeld", lat: 51.333, lng: 6.560, ort: "Krefeld", klasse: "obere" },
+  { name: "Currenta Dormagen", lat: 51.100, lng: 6.830, ort: "Dormagen", klasse: "obere" },
+  { name: "Currenta Krefeld-Uerdingen", lat: 51.350, lng: 6.650, ort: "Krefeld", klasse: "obere" },
+  { name: "Raffinerie Gelsenkirchen", lat: 51.520, lng: 7.050, ort: "Gelsenkirchen", klasse: "obere" },
+  { name: "Raffinerie Köln", lat: 50.980, lng: 6.980, ort: "Köln", klasse: "obere" },
+  { name: "Shell Rheinland Godorf", lat: 50.850, lng: 6.970, ort: "Köln", klasse: "obere" }
 ];
 STOERFALL.forEach(s => {
   L.circleMarker([s.lat, s.lng], {
