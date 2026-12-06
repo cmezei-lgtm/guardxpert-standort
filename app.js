@@ -58,10 +58,11 @@ layers.bergbau.addLayer(bergbauWms);
 // Anfluggebiete NRW
 const approachLayer = L.geoJSON(APPROACH_AREAS, {
   style: {
-    color: '#4f46e5',
-    weight: 2,
-    fillColor: '#6366f1',
-    fillOpacity: 0.45
+    color: '#6366f1',
+    weight: 1,
+    opacity: 0.5,
+    fillColor: '#818cf8',
+    fillOpacity: 0.2
   },
   onEachFeature: (f, layer) => {
     layer.bindPopup(`<b>Anfluggebiet</b><br>${f.properties.name}<br>Richtung ca. ${f.properties.bearing}°`);
