@@ -253,7 +253,7 @@ const LEGENDS = {
   approach: '<span style="color:#818cf8">■</span> Anflugsektoren',
   kraftwerke: '<span style="color:#f87171">●</span> Konventionell &nbsp; Wind/Wasser (WMS)',
   industrie: '<span style="color:#9ca3af">●</span> Industrieflächen (Auswahl)',
-  stoerfall: '<span style="color:#fbbf24">●</span> Störfallbetriebe
+  stoerfall: '<span style="color:#fbbf24">●</span> Störfallbetriebe'
 };
 
 function updateLegend() {
