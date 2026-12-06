@@ -145,3 +145,13 @@ async function geocode(q) {
 map.on('click', e => {
   info.innerHTML = `Position: ${e.latlng.lat.toFixed(4)}, ${e.latlng.lng.toFixed(4)}`;
 });
+
+// Schienennetz NRW
+const railWms = L.tileLayer.wms('https://www.wms.nrw.de/geobasis/wms_nw_inspire-verkehrsnetze_atkis-basis-dlm', {
+  layers: 'TN.RailTransportNetwork.RailwayLink',
+  format: 'image/png',
+  transparent: true,
+  opacity: 0.8,
+  attribution: 'Schienennetz: Geobasis NRW (INSPIRE)'
+});
+layers.rail.addLayer(railWms);
