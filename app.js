@@ -15,7 +15,10 @@ const layers = {
   starkregen: L.layerGroup(),
   klimaatlas: L.layerGroup(),
   bergbau: L.layerGroup(),
-  approach: L.layerGroup()
+  approach: L.layerGroup(),
+  kraftwerke: L.layerGroup(),
+  industrie: L.layerGroup(),
+  stoerfall: L.layerGroup()
 };
 
 // Hochwasser: vorerst Hinweis (WMS aktuell nicht stabil erreichbar)
@@ -69,6 +72,33 @@ const approachLayer = L.geoJSON(APPROACH_AREAS, {
   }
 });
 layers.approach.addLayer(approachLayer);
+// Kraftwerke (Erneuerbare NRW)
+const kraftWms = L.tileLayer.wms('https://www.wms.nrw.de/umwelt/erneuerbare_energien_nrw', {
+  layers: 'Windenergieinbetrieb,Wasserkraftinbetrieb',
+  styles: '',
+  version: '1.3.0',
+  format: 'image/png',
+  transparent: true,
+  opacity: 0.7,
+  attribution: 'Kraftwerke: LANUV Energieatlas'
+});
+layers.kraftwerke.addLayer(kraftWms);
+// Konventionelle Großkraftwerke (Auswahl)
+const KONV_KRAFT = [
+  { name: "Neurath", lat: 51.036, lng: 6.613, type: "Braunkohle" },
+  { name: "Niederaußem", lat: 50.997, lng: 6.670, type: "Braunkohle" },
+  { name: "Weisweiler", lat: 50.835, lng: 6.320, type: "Braunkohle" },
+  { name: "Datteln 4", lat: 51.630, lng: 7.350, type: "Steinkohle" },
+  { name: "Lünen", lat: 51.616, lng: 7.520, type: "Steinkohle" },
+  { name: "Ibbenbüren", lat: 52.289, lng: 7.735, type: "Steinkohle" }
+];
+KONV_KRAFT.forEach(k => {
+  L.circleMarker([k.lat, k.lng], {
+    radius: 7, color: '#dc2626', fillColor: '#f87171', fillOpacity: 0.8, weight: 1
+  }).bindPopup(`<b>${k.name}</b><br>${k.type}`).addTo(layers.kraftwerke);
+});
+
+
 
 
 
@@ -146,6 +176,10 @@ document.getElementById('ly-starkregen').addEventListener('change', e => toggle(
 document.getElementById('ly-klimaatlas').addEventListener('change', e => toggle(layers.klimaatlas, e.target.checked));
 document.getElementById('ly-bergbau').addEventListener('change', e => toggle(layers.bergbau, e.target.checked));
 document.getElementById('ly-approach').addEventListener('change', e => toggle(layers.approach, e.target.checked));
+document.getElementById('ly-kraftwerke').addEventListener('change', e => toggle(layers.kraftwerke, e.target.checked));
+document.getElementById('ly-industrie').addEventListener('change', e => toggle(layers.industrie, e.target.checked));
+document.getElementById('ly-stoerfall').addEventListener('change', e => toggle(layers.stoerfall, e.target.checked));
+
 
 
 function toggle(layer, on) {
@@ -216,7 +250,10 @@ const LEGENDS = {
   starkregen: 'Überflutungstiefen (dunkler = tiefer)',
   klimaatlas: '<span style="color:#facc15">■</span> erhöht &nbsp; <span style="color:#f97316">■</span> hoch',
   bergbau: '<span style="color:#22c55e">■</span> gültig &nbsp; <span style="color:#f97316">■</span> erloschen',
-  approach: '<span style="color:#818cf8">■</span> Anflugsektoren'
+  approach: '<span style="color:#818cf8">■</span> Anflugsektoren',
+  kraftwerke: '<span style="color:#f87171">●</span> Konventionell &nbsp; Wind/Wasser (WMS)',
+  industrie: '<span style="color:#9ca3af">●</span> Industrieflächen (Auswahl)',
+  stoerfall: '<span style="color:#fbbf24">●</span> Störfallbetriebe
 };
 
 function updateLegend() {
@@ -233,3 +270,32 @@ function updateLegend() {
     el.style.display = 'none';
   }
 }
+
+// Störfallbetriebe (Auswahl NRW)
+const STOERFALL = [
+  { name: "3M Deutschland", lat: 51.168, lng: 6.930, ort: "Hilden", klasse: "obere" },
+  { name: "Currenta Leverkusen", lat: 51.016, lng: 6.987, ort: "Leverkusen", klasse: "obere" },
+  { name: "Bayer Leverkusen", lat: 51.015, lng: 6.990, ort: "Leverkusen", klasse: "obere" },
+  { name: "Evonik Marl", lat: 51.690, lng: 7.100, ort: "Marl", klasse: "obere" },
+  { name: "BASF Schwarzheide (Grenznähe)", lat: 51.480, lng: 13.890, ort: "Schwarzheide", klasse: "obere" },
+  { name: "INOVYN Rheinberg", lat: 51.547, lng: 6.600, ort: "Rheinberg", klasse: "obere" },
+  { name: "LyondellBasell Wesseling", lat: 50.825, lng: 6.980, ort: "Wesseling", klasse: "obere" }
+];
+STOERFALL.forEach(s => {
+  L.circleMarker([s.lat, s.lng], {
+    radius: 8, color: '#b45309', fillColor: '#fbbf24', fillOpacity: 0.85, weight: 2
+  }).bindPopup(`<b>${s.name}</b><br>${s.ort}<br>Störfall: ${s.klasse} Klasse`).addTo(layers.stoerfall);
+});
+
+// Industrieflächen (Hinweis)
+const INDUSTRIE = [
+  { name: "Chempark Leverkusen", lat: 51.016, lng: 6.987 },
+  { name: "Chemiepark Marl", lat: 51.690, lng: 7.100 },
+  { name: "Rhein-Ruhr-Industrie", lat: 51.45, lng: 6.75 },
+  { name: "Duisburger Hafen", lat: 51.450, lng: 6.750 }
+];
+INDUSTRIE.forEach(i => {
+  L.circleMarker([i.lat, i.lng], {
+    radius: 10, color: '#4b5563', fillColor: '#9ca3af', fillOpacity: 0.4, weight: 1
+  }).bindPopup(`<b>${i.name}</b><br>Industriefläche`).addTo(layers.industrie);
+});
