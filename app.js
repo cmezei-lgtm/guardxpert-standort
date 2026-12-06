@@ -177,6 +177,14 @@ document.getElementById('ly-bergbau').addEventListener('change', e => toggle(lay
 document.getElementById('ly-approach').addEventListener('change', e => toggle(layers.approach, e.target.checked));
 document.getElementById('ly-kraftwerke').addEventListener('change', e => toggle(layers.kraftwerke, e.target.checked));
 document.getElementById('ly-stoerfall').addEventListener('change', e => toggle(layers.stoerfall, e.target.checked));
+const stoerFilter = document.getElementById('stoer-filter');
+if (stoerFilter) {
+  stoerFilter.addEventListener('change', e => {
+    stoerfallFilter = e.target.value;
+    renderStoerfall();
+  });
+}
+
 
 
 
@@ -288,10 +296,15 @@ const STOERFALL = [
   { name: "Raffinerie Köln", lat: 50.980, lng: 6.980, ort: "Köln", klasse: "obere" },
   { name: "Shell Rheinland Godorf", lat: 50.850, lng: 6.970, ort: "Köln", klasse: "obere" }
 ];
-STOERFALL.forEach(s => {
-  L.circleMarker([s.lat, s.lng], {
-    radius: 8, color: '#b45309', fillColor: '#fbbf24', fillOpacity: 0.85, weight: 2
-  }).bindPopup(`<b>${s.name}</b><br>${s.ort}<br>Störfall: ${s.klasse} Klasse`).addTo(layers.stoerfall);
-});
+let stoerfallFilter = 'alle';
+function renderStoerfall() {
+  layers.stoerfall.clearLayers();
+  STOERFALL.filter(s => stoerfallFilter === 'alle' || s.klasse === 'obere').forEach(s => {
+    L.circleMarker([s.lat, s.lng], {
+      radius: 8, color: '#b45309', fillColor: '#fbbf24', fillOpacity: 0.85, weight: 2
+    }).bindPopup(`<b>${s.name}</b><br>${s.ort}<br>Störfall: ${s.klasse} Klasse`).addTo(layers.stoerfall);
+  });
+}
+renderStoerfall();
 
 
