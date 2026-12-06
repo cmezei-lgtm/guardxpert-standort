@@ -171,6 +171,7 @@ AIRPORTS.forEach(a => {
 document.getElementById('ly-flood').addEventListener('change', e => toggle(layers.flood, e.target.checked));
 document.getElementById('ly-flood-by').addEventListener('change', e => toggle(layers.flood_by, e.target.checked));
 document.getElementById('ly-quake-rlp').addEventListener('change', e => toggle(layers.quake_rlp, e.target.checked));
+document.getElementById('ly-quake-eu').addEventListener('change', e => toggle(layers.quake_eu, e.target.checked));
 
 document.getElementById('ly-quake').addEventListener('change', e => toggle(layers.quake, e.target.checked));
 document.getElementById('ly-nuclear').addEventListener('change', e => toggle(layers.nuclear, e.target.checked));
@@ -216,16 +217,23 @@ let searchMarker = null;
 
 const REGION_LAYERS = {
   nrw: ['flood', 'quake', 'rail', 'klimaatlas', 'bergbau', 'approach', 'kraftwerke', 'stoerfall'],
-  other: ['starkregen', 'nuclear', 'airports', 'flood_by', 'quake_rlp']
+  rlp: ['quake_rlp'],
+  other: ['starkregen', 'nuclear', 'airports', 'flood_by', 'quake_eu']
 };
 
 function isInNRW(lat, lng) {
   return lat >= 50.3 && lat <= 52.6 && lng >= 5.8 && lng <= 9.5;
 }
+function isInRLP(lat, lng) {
+  return lat >= 49.1 && lat <= 50.5 && lng >= 6.1 && lng <= 8.5;
+}
 
 function filterLayersByRegion(lat, lng) {
   const inNRW = isInNRW(lat, lng);
-  const relevant = inNRW ? [...REGION_LAYERS.nrw, ...REGION_LAYERS.other] : REGION_LAYERS.other;
+  const inRLP = isInRLP(lat, lng);
+  let relevant = [...REGION_LAYERS.other];
+  if (inNRW) relevant = [...REGION_LAYERS.nrw, ...REGION_LAYERS.other];
+  if (inRLP) relevant = [...relevant, ...REGION_LAYERS.rlp];
   document.querySelectorAll('.layer-item').forEach(el => {
     const id = el.querySelector('input')?.id?.replace('ly-', '');
     if (id) el.style.display = relevant.includes(id) ? '' : 'none';
@@ -281,6 +289,7 @@ const LEGENDS = {
   flood: '<span style="color:#3b82f6">■</span> HQ100-Überflutungsgebiete',
   flood_by: '<span style="color:#3b82f6">■</span> HQ100 Bayern',
   quake_rlp: '<span style="color:#f59e0b">■</span> Erdbebenzonen RLP',
+  quake_eu: '<span style="color:#ef4444">■</span> Erdbebengefährdung Europa',
   quake: '<span style="color:#9ca3af">■</span> Zone 0 &nbsp; <span style="color:#facc15">■</span> Zone 1 &nbsp; <span style="color:#f97316">■</span> Zone 2 &nbsp; <span style="color:#ef4444">■</span> Zone 3',
   nuclear: '<span style="color:#ef4444">●</span> Standort &nbsp; <span style="color:#ef4444">○</span> 5 km &nbsp; <span style="color:#f97316">○</span> 20 km',
   airports: '<span style="color:#3b82f6">●</span> Verkehr &nbsp; <span style="color:#a78bfa">●</span> Militär',
