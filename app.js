@@ -19,7 +19,8 @@ const layers = {
   kraftwerke: L.layerGroup(),
   stoerfall: L.layerGroup(),
   flood_by: L.layerGroup(),
-  quake_rlp: L.layerGroup()
+  quake_rlp: L.layerGroup(),
+  quake_eu: L.layerGroup()
 };
 
 // Hochwasser: vorerst Hinweis (WMS aktuell nicht stabil erreichbar)
@@ -32,6 +33,18 @@ const floodWms = L.tileLayer.wms('https://www.wms.nrw.de/umwelt/HW_Gefahrenkarte
   attribution: 'Hochwasser HQ100: Land NRW (LANUV)'
 });
 layers.flood.addLayer(floodWms);
+// EU Seismic Hazard (GFZ)
+const quakeEu = L.tileLayer.wms('https://sdi.gfz.de/geoserver/geonode/seismic_hazard/ows', {
+  layers: 'seismic_hazard',
+  styles: '',
+  version: '1.1.1',
+  format: 'image/png',
+  transparent: true,
+  opacity: 0.6,
+  attribution: 'Seismic Hazard: GFZ / GEM'
+});
+layers.quake_eu.addLayer(quakeEu);
+
 // Starkregen (BKG Hinweiskarte, außergewöhnliches Ereignis)
 const starkregenWms = L.tileLayer.wms('https://sgx.geodatenzentrum.de/wms_starkregen', {
   layers: 'tiefe_agw',
