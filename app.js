@@ -208,6 +208,30 @@ searchInput.addEventListener('input', () => {
 
 let searchMarker = null;
 
+
+const REGION_LAYERS = {
+  nrw: ['flood', 'quake', 'rail', 'klimaatlas', 'bergbau', 'approach', 'kraftwerke', 'stoerfall'],
+  other: ['starkregen', 'nuclear', 'airports']
+};
+
+function isInNRW(lat, lng) {
+  return lat >= 50.3 && lat <= 52.6 && lng >= 5.8 && lng <= 9.5;
+}
+
+function filterLayersByRegion(lat, lng) {
+  const inNRW = isInNRW(lat, lng);
+  const relevant = inNRW ? [...REGION_LAYERS.nrw, ...REGION_LAYERS.other] : REGION_LAYERS.other;
+  document.querySelectorAll('.layer-item').forEach(el => {
+    const id = el.querySelector('input')?.id?.replace('ly-', '');
+    if (id) el.style.display = relevant.includes(id) ? '' : 'none';
+  });
+  // Hide non-relevant active layers
+  for (const [key, layer] of Object.entries(layers)) {
+    if (!relevant.includes(key) && map.hasLayer(layer)) map.removeLayer(layer);
+  }
+  updateLegend();
+}
+
 async function geocode(q) {
   info.textContent = 'Suche…';
   try {
@@ -216,6 +240,7 @@ async function geocode(q) {
     if (data && data[0]) {
       const { lat, lon, display_name } = data[0];
       map.setView([+lat, +lon], 13);
+      filterLayersByRegion(+lat, +lon);
       if (searchMarker) map.removeLayer(searchMarker);
       searchMarker = L.marker([+lat, +lon]).addTo(map)
         .bindPopup(`<b>${display_name.split(',')[0]}</b><br><small>${display_name}</small>`)
