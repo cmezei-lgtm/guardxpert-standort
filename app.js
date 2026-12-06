@@ -11,7 +11,8 @@ const layers = {
   nuclear: L.layerGroup(),
   airports: L.layerGroup(),
   rail: L.layerGroup(),
-  waldbrand: L.layerGroup()
+  waldbrand: L.layerGroup(),
+  starkregen: L.layerGroup()
 };
 
 // Hochwasser: vorerst Hinweis (WMS aktuell nicht stabil erreichbar)
@@ -24,6 +25,16 @@ const floodWms = L.tileLayer.wms('https://www.wms.nrw.de/umwelt/HW_Gefahrenkarte
   attribution: 'Hochwasser HQ100: Land NRW (LANUV)'
 });
 layers.flood.addLayer(floodWms);
+// Starkregen (BKG Hinweiskarte, außergewöhnliches Ereignis)
+const starkregenWms = L.tileLayer.wms('https://sgx.geodatenzentrum.de/wms_starkregen', {
+  layers: 'tiefe_agw',
+  format: 'image/png',
+  transparent: true,
+  opacity: 0.65,
+  attribution: 'Starkregen: BKG Hinweiskarte'
+});
+layers.starkregen.addLayer(starkregenWms);
+
 // Waldbrandgefahrenindex (DWD) – Hinweis + Link
 const wbiNote = L.marker([51.1, 10.4], { opacity: 0 }).bindPopup(
   '<b>Waldbrandgefahrenindex (WBI)</b><br>Stufen 1–5, täglich aktualisiert.<br>' +
@@ -90,6 +101,7 @@ document.getElementById('ly-nuclear').addEventListener('change', e => toggle(lay
 document.getElementById('ly-airports').addEventListener('change', e => toggle(layers.airports, e.target.checked));
 document.getElementById('ly-rail').addEventListener('change', e => toggle(layers.rail, e.target.checked));
 document.getElementById('ly-waldbrand').addEventListener('change', e => toggle(layers.waldbrand, e.target.checked));
+document.getElementById('ly-starkregen').addEventListener('change', e => toggle(layers.starkregen, e.target.checked));
 
 function toggle(layer, on) {
   if (on) map.addLayer(layer);
