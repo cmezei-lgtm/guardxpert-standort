@@ -120,10 +120,7 @@ RAIL_LINES.forEach(line => {
   layers.rail.addLayer(pl);
 });
 
-// Initiale Sichtbarkeit
-layers.nuclear.addTo(map);
-layers.quake.addTo(map);
-layers.rail.addTo(map);
+// Keine Layer initial aktiv
 
 // Checkbox-Steuerung
 document.getElementById('ly-flood').addEventListener('change', e => toggle(layers.flood, e.target.checked));
