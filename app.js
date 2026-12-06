@@ -143,6 +143,8 @@ searchInput.addEventListener('input', () => {
   searchTimeout = setTimeout(() => geocode(q), 400);
 });
 
+let searchMarker = null;
+
 async function geocode(q) {
   info.textContent = 'Suche…';
   try {
@@ -151,9 +153,14 @@ async function geocode(q) {
     if (data && data[0]) {
       const { lat, lon, display_name } = data[0];
       map.setView([+lat, +lon], 13);
-      info.innerHTML = `<b>${display_name.split(',')[0]}</b><br><small>${display_name}</small>`;
+      if (searchMarker) map.removeLayer(searchMarker);
+      searchMarker = L.marker([+lat, +lon]).addTo(map)
+        .bindPopup(`<b>${display_name.split(',')[0]}</b><br><small>${display_name}</small>`)
+        .openPopup();
+      info.innerHTML = `<b>${display_name.split(',')[0]}</b>`;
     } else {
       info.textContent = 'Kein Treffer.';
+      if (searchMarker) { map.removeLayer(searchMarker); searchMarker = null; }
     }
   } catch (err) {
     info.textContent = 'Suche fehlgeschlagen.';
