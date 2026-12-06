@@ -247,13 +247,25 @@ function filterLayersByRegion(lat, lng) {
   let relevant = [...REGION_LAYERS.base];
   if (inNRW) relevant = [...REGION_LAYERS.nrw, ...REGION_LAYERS.base];
   if (inRLP) relevant = [...relevant, ...REGION_LAYERS.rlp];
+  // Always show base layers, hide only region-specific ones that don't match
   document.querySelectorAll('.layer-item').forEach(el => {
     const id = el.querySelector('input')?.id?.replace('ly-', '');
-    if (id) el.style.display = relevant.includes(id) ? '' : 'none';
+    if (!id) return;
+    const isBase = REGION_LAYERS.base.includes(id);
+    const isNRW = REGION_LAYERS.nrw.includes(id);
+    const isRLP = REGION_LAYERS.rlp.includes(id);
+    if (isBase) el.style.display = '';
+    else if (isNRW) el.style.display = inNRW ? '' : 'none';
+    else if (isRLP) el.style.display = inRLP ? '' : 'none';
+    else el.style.display = '';
   });
-  // Hide non-relevant active layers
+  // Turn off non-relevant active layers
   for (const [key, layer] of Object.entries(layers)) {
-    if (!relevant.includes(key) && map.hasLayer(layer)) map.removeLayer(layer);
+    if (!relevant.includes(key) && map.hasLayer(layer)) {
+      map.removeLayer(layer);
+      const cb = document.getElementById('ly-' + key.replace('_', '-'));
+      if (cb) cb.checked = false;
+    }
   }
   updateLegend();
 }
