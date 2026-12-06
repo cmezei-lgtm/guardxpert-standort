@@ -110,15 +110,7 @@ AIRPORTS.forEach(a => {
   layers.airports.addLayer(m);
 });
 
-// Schienennetz (Beispiel-Hauptstrecken)
-RAIL_LINES.forEach(line => {
-  const pl = L.polyline(line, {
-    color: '#374151',
-    weight: 3,
-    opacity: 0.8
-  }).bindPopup('Hauptstrecke (Beispiel)<br><small>Nähe zu Schienenwegen → potenzielle Gefahrguttransporte möglich</small>');
-  layers.rail.addLayer(pl);
-});
+// Schienennetz nur über INSPIRE-WMS
 
 // Keine Layer initial aktiv
 
