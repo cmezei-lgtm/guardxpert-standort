@@ -96,6 +96,28 @@ NUCLEAR_SITES.forEach(s => {
   }).bindPopup(`<b>${s.name}</b><br>${s.type}`);
   layers.nuclear.addLayer(m);
 });
+// Strahlenschutz-Planungszonen
+NUCLEAR_SITES.forEach(s => {
+  if (s.type.includes('KKW')) {
+    // Zentralzone 5 km
+    L.circle([s.lat, s.lng], {
+      radius: 5000,
+      color: '#ef4444',
+      weight: 1,
+      fillColor: '#ef4444',
+      fillOpacity: 0.08
+    }).bindPopup(`<b>${s.name}</b><br>Zentralzone (~5 km)<br>Evakuierung vorgeplant`).addTo(layers.nuclear);
+    // Mittelzone 20 km
+    L.circle([s.lat, s.lng], {
+      radius: 20000,
+      color: '#f97316',
+      weight: 1,
+      fillColor: '#f97316',
+      fillOpacity: 0.04
+    }).bindPopup(`<b>${s.name}</b><br>Mittelzone (~20 km)<br>Evakuierung / Jodblockade vorgeplant`).addTo(layers.nuclear);
+  }
+});
+
 
 // Flughäfen
 AIRPORTS.forEach(a => {
@@ -188,7 +210,7 @@ layers.rail.addLayer(railWms);
 const LEGENDS = {
   flood: '<span style="color:#3b82f6">■</span> HQ100-Überflutungsgebiete',
   quake: '<span style="color:#9ca3af">■</span> Zone 0 &nbsp; <span style="color:#facc15">■</span> Zone 1 &nbsp; <span style="color:#f97316">■</span> Zone 2 &nbsp; <span style="color:#ef4444">■</span> Zone 3',
-  nuclear: '<span style="color:#ef4444">●</span> Nukleare Standorte (inkl. Grenz-AKWs)',
+  nuclear: '<span style="color:#ef4444">●</span> Standort &nbsp; <span style="color:#ef4444">○</span> 5 km &nbsp; <span style="color:#f97316">○</span> 20 km',
   airports: '<span style="color:#3b82f6">●</span> Verkehr &nbsp; <span style="color:#a78bfa">●</span> Militär',
   rail: 'Schienennetz NRW',
   starkregen: 'Überflutungstiefen (dunkler = tiefer)',
