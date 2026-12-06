@@ -294,7 +294,13 @@ const STOERFALL = [
   { name: "Currenta Krefeld-Uerdingen", lat: 51.350, lng: 6.650, ort: "Krefeld", klasse: "obere" },
   { name: "Raffinerie Gelsenkirchen", lat: 51.520, lng: 7.050, ort: "Gelsenkirchen", klasse: "obere" },
   { name: "Raffinerie Köln", lat: 50.980, lng: 6.980, ort: "Köln", klasse: "obere" },
-  { name: "Shell Rheinland Godorf", lat: 50.850, lng: 6.970, ort: "Köln", klasse: "obere" }
+  { name: "Shell Rheinland Godorf", lat: 50.850, lng: 6.970, ort: "Köln", klasse: "obere" },
+  { name: "Brenntag Mülheim", lat: 51.430, lng: 6.880, ort: "Mülheim", klasse: "untere" },
+  { name: "Biogasanlage Weeze", lat: 51.630, lng: 6.200, ort: "Weeze", klasse: "untere" },
+  { name: "ASK Chemicals Wülfrath", lat: 51.280, lng: 7.030, ort: "Wülfrath", klasse: "untere" },
+  { name: "BIA Solingen", lat: 51.170, lng: 7.080, ort: "Solingen", klasse: "untere" },
+  { name: "Bioenergie Straelen", lat: 51.440, lng: 6.270, ort: "Straelen", klasse: "untere" },
+  { name: "Westfalen Münster", lat: 51.960, lng: 7.630, ort: "Münster", klasse: "untere" }
 ];
 let stoerfallFilter = 'alle';
 function renderStoerfall() {
