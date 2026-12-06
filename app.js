@@ -127,39 +127,6 @@ document.getElementById('ly-bergbau').addEventListener('change', e => toggle(lay
 document.getElementById('ly-approach').addEventListener('change', e => toggle(layers.approach, e.target.checked));
 
 
-const LEGENDS = {
-  flood: '<span style="color:#3b82f6">■</span> HQ100-Überflutungsgebiete',
-  quake: '<span style="color:#f59e0b">■</span> Erdbebenzone ≥ 1',
-  nuclear: '<span style="color:#ef4444">●</span> Nukleare Standorte',
-  airports: '<span style="color:#3b82f6">●</span> Verkehr &nbsp; <span style="color:#a78bfa">●</span> Militär',
-  rail: 'Schienennetz NRW',
-  starkregen: 'Überflutungstiefen (100-j.)',
-  klimaatlas: 'Tage mit hoher Waldbrandgefahr',
-  bergbau: 'Bergbauberechtigungen',
-  approach: '<span style="color:#818cf8">■</span> Anflugsektoren'
-};
-
-function updateLegend() {
-  const el = document.getElementById('dynamic-legend');
-  if (!el) return;
-  const active = [];
-  for (const [key, layer] of Object.entries(layers)) {
-    if (map.hasLayer(layer) && LEGENDS[key]) active.push(LEGENDS[key]);
-  }
-  if (active.length) {
-    el.innerHTML = active.map(t => `<div style="margin:0.2rem 0">${t}</div>`).join('');
-    el.style.display = 'block';
-  } else {
-    el.style.display = 'none';
-  }
-}
-
-const origToggle = toggle;
-toggle = function(layer, on) {
-  origToggle(layer, on);
-  updateLegend();
-};
-
 function toggle(layer, on) {
   if (on) map.addLayer(layer);
   else map.removeLayer(layer);
@@ -218,6 +185,7 @@ const railWms = L.tileLayer.wms('https://www.wms.nrw.de/geobasis/wms_nw_inspire-
 });
 layers.rail.addLayer(railWms);
 
+
 const LEGENDS = {
   flood: '<span style="color:#3b82f6">■</span> HQ100-Überflutungsgebiete',
   quake: '<span style="color:#f59e0b">■</span> Erdbebenzone ≥ 1',
@@ -244,9 +212,3 @@ function updateLegend() {
     el.style.display = 'none';
   }
 }
-
-const origToggle = toggle;
-toggle = function(layer, on) {
-  origToggle(layer, on);
-  updateLegend();
-};
