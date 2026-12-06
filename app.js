@@ -178,7 +178,7 @@ const railWms = L.tileLayer.wms('https://www.wms.nrw.de/geobasis/wms_nw_inspire-
   version: '1.3.0',
   format: 'image/png',
   transparent: true,
-  opacity: 0.9,
+  opacity: 0.4,
   attribution: 'Schienennetz: Geobasis NRW (INSPIRE)'
 });
 layers.rail.addLayer(railWms);
