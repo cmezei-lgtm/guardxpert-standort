@@ -35,13 +35,6 @@ const starkregenWms = L.tileLayer.wms('https://sgx.geodatenzentrum.de/wms_starkr
 });
 layers.starkregen.addLayer(starkregenWms);
 
-// Waldbrandgefahrenindex (DWD) – Hinweis + Link
-const wbiNote = L.marker([51.1, 10.4], { opacity: 0 }).bindPopup(
-  '<b>Waldbrandgefahrenindex (WBI)</b><br>Stufen 1–5, täglich aktualisiert.<br>' +
-  '<a href="https://www.dwd.de/DE/leistungen/waldbrandgef/waldbrandgef.html" target="_blank">Offizielle DWD-Karte öffnen</a>'
-);
-layers.waldbrand.addLayer(wbiNote);
-
 
 // Erdbebenzonen
 // Erdbebenzonen NRW (WMS)
