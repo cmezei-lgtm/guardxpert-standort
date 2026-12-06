@@ -120,7 +120,6 @@ document.getElementById('ly-quake').addEventListener('change', e => toggle(layer
 document.getElementById('ly-nuclear').addEventListener('change', e => toggle(layers.nuclear, e.target.checked));
 document.getElementById('ly-airports').addEventListener('change', e => toggle(layers.airports, e.target.checked));
 document.getElementById('ly-rail').addEventListener('change', e => toggle(layers.rail, e.target.checked));
-document.getElementById('ly-waldbrand').addEventListener('change', e => toggle(layers.waldbrand, e.target.checked));
 document.getElementById('ly-starkregen').addEventListener('change', e => toggle(layers.starkregen, e.target.checked));
 document.getElementById('ly-klimaatlas').addEventListener('change', e => toggle(layers.klimaatlas, e.target.checked));
 document.getElementById('ly-bergbau').addEventListener('change', e => toggle(layers.bergbau, e.target.checked));
@@ -188,13 +187,13 @@ layers.rail.addLayer(railWms);
 
 const LEGENDS = {
   flood: '<span style="color:#3b82f6">■</span> HQ100-Überflutungsgebiete',
-  quake: '<span style="color:#f59e0b">■</span> Erdbebenzone ≥ 1',
+  quake: '<span style="color:#9ca3af">■</span> Zone 0 &nbsp; <span style="color:#facc15">■</span> Zone 1 &nbsp; <span style="color:#f97316">■</span> Zone 2 &nbsp; <span style="color:#ef4444">■</span> Zone 3',
   nuclear: '<span style="color:#ef4444">●</span> Nukleare Standorte',
   airports: '<span style="color:#3b82f6">●</span> Verkehr &nbsp; <span style="color:#a78bfa">●</span> Militär',
   rail: 'Schienennetz NRW',
-  starkregen: 'Überflutungstiefen (100-j.)',
-  klimaatlas: 'Tage mit hoher Waldbrandgefahr',
-  bergbau: 'Bergbauberechtigungen',
+  starkregen: 'Überflutungstiefen (dunkler = tiefer)',
+  klimaatlas: '<span style="color:#facc15">■</span> erhöht &nbsp; <span style="color:#f97316">■</span> hoch',
+  bergbau: '<span style="color:#22c55e">■</span> gültig &nbsp; <span style="color:#f97316">■</span> erloschen',
   approach: '<span style="color:#818cf8">■</span> Anflugsektoren'
 };
 
