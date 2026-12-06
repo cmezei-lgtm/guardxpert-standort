@@ -10,7 +10,8 @@ const layers = {
   quake: L.layerGroup(),
   nuclear: L.layerGroup(),
   airports: L.layerGroup(),
-  rail: L.layerGroup()
+  rail: L.layerGroup(),
+  waldbrand: L.layerGroup()
 };
 
 // Hochwasser: vorerst Hinweis (WMS aktuell nicht stabil erreichbar)
@@ -23,20 +24,24 @@ const floodWms = L.tileLayer.wms('https://www.wms.nrw.de/umwelt/HW_Gefahrenkarte
   attribution: 'Hochwasser HQ100: Land NRW (LANUV)'
 });
 layers.flood.addLayer(floodWms);
+// Waldbrandgefahrenindex (DWD) – Hinweis + Link
+const wbiNote = L.marker([51.1, 10.4], { opacity: 0 }).bindPopup(
+  '<b>Waldbrandgefahrenindex (WBI)</b><br>Stufen 1–5, täglich aktualisiert.<br>' +
+  '<a href="https://www.dwd.de/DE/leistungen/waldbrandgef/waldbrandgef.html" target="_blank">Offizielle DWD-Karte öffnen</a>'
+);
+layers.waldbrand.addLayer(wbiNote);
+
 
 // Erdbebenzonen
-const quakeLayer = L.geoJSON(EARTHQUAKE_ZONES, {
-  style: f => ({
-    color: '#d97706',
-    weight: 2,
-    fillColor: '#f59e0b',
-    fillOpacity: 0.35
-  }),
-  onEachFeature: (f, layer) => {
-    layer.bindPopup(`<b>Erdbebenzone ${f.properties.zone}</b><br>${f.properties.name}<br><small>Beispiel-Darstellung</small>`);
-  }
+// Erdbebenzonen NRW (WMS)
+const quakeWms = L.tileLayer.wms('https://www.wms.nrw.de/gd/erdbeben', {
+  layers: '0',
+  format: 'image/png',
+  transparent: true,
+  opacity: 0.55,
+  attribution: 'Erdbebenzonen: Geologischer Dienst NRW'
 });
-layers.quake.addLayer(quakeLayer);
+layers.quake.addLayer(quakeWms);
 
 // Nukleare Standorte
 NUCLEAR_SITES.forEach(s => {
@@ -84,6 +89,7 @@ document.getElementById('ly-quake').addEventListener('change', e => toggle(layer
 document.getElementById('ly-nuclear').addEventListener('change', e => toggle(layers.nuclear, e.target.checked));
 document.getElementById('ly-airports').addEventListener('change', e => toggle(layers.airports, e.target.checked));
 document.getElementById('ly-rail').addEventListener('change', e => toggle(layers.rail, e.target.checked));
+document.getElementById('ly-waldbrand').addEventListener('change', e => toggle(layers.waldbrand, e.target.checked));
 
 function toggle(layer, on) {
   if (on) map.addLayer(layer);
