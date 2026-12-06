@@ -17,7 +17,6 @@ const layers = {
   bergbau: L.layerGroup(),
   approach: L.layerGroup(),
   kraftwerke: L.layerGroup(),
-  industrie: L.layerGroup(),
   stoerfall: L.layerGroup()
 };
 
@@ -74,7 +73,7 @@ const approachLayer = L.geoJSON(APPROACH_AREAS, {
 layers.approach.addLayer(approachLayer);
 // Kraftwerke (Erneuerbare NRW)
 const kraftWms = L.tileLayer.wms('https://www.wms.nrw.de/umwelt/erneuerbare_energien_nrw', {
-  layers: 'Windenergieinbetrieb,Wasserkraftinbetrieb',
+  layers: 'Freiflaechen_PVinbetrieb,Gebaeudeflaechen_PVinbetrieb',
   styles: '',
   version: '1.3.0',
   format: 'image/png',
@@ -177,7 +176,6 @@ document.getElementById('ly-klimaatlas').addEventListener('change', e => toggle(
 document.getElementById('ly-bergbau').addEventListener('change', e => toggle(layers.bergbau, e.target.checked));
 document.getElementById('ly-approach').addEventListener('change', e => toggle(layers.approach, e.target.checked));
 document.getElementById('ly-kraftwerke').addEventListener('change', e => toggle(layers.kraftwerke, e.target.checked));
-document.getElementById('ly-industrie').addEventListener('change', e => toggle(layers.industrie, e.target.checked));
 document.getElementById('ly-stoerfall').addEventListener('change', e => toggle(layers.stoerfall, e.target.checked));
 
 
@@ -251,8 +249,7 @@ const LEGENDS = {
   klimaatlas: '<span style="color:#facc15">■</span> erhöht &nbsp; <span style="color:#f97316">■</span> hoch',
   bergbau: '<span style="color:#22c55e">■</span> gültig &nbsp; <span style="color:#f97316">■</span> erloschen',
   approach: '<span style="color:#818cf8">■</span> Anflugsektoren',
-  kraftwerke: '<span style="color:#f87171">●</span> Konventionell &nbsp; Wind/Wasser (WMS)',
-  industrie: '<span style="color:#9ca3af">●</span> Industrieflächen (Auswahl)',
+  kraftwerke: '<span style="color:#f87171">●</span> Konventionell &nbsp; PV-Freifläche/Gebäude',
   stoerfall: '<span style="color:#fbbf24">●</span> Störfallbetriebe'
 };
 
@@ -287,15 +284,4 @@ STOERFALL.forEach(s => {
   }).bindPopup(`<b>${s.name}</b><br>${s.ort}<br>Störfall: ${s.klasse} Klasse`).addTo(layers.stoerfall);
 });
 
-// Industrieflächen (Hinweis)
-const INDUSTRIE = [
-  { name: "Chempark Leverkusen", lat: 51.016, lng: 6.987 },
-  { name: "Chemiepark Marl", lat: 51.690, lng: 7.100 },
-  { name: "Rhein-Ruhr-Industrie", lat: 51.45, lng: 6.75 },
-  { name: "Duisburger Hafen", lat: 51.450, lng: 6.750 }
-];
-INDUSTRIE.forEach(i => {
-  L.circleMarker([i.lat, i.lng], {
-    radius: 10, color: '#4b5563', fillColor: '#9ca3af', fillOpacity: 0.4, weight: 1
-  }).bindPopup(`<b>${i.name}</b><br>Industriefläche`).addTo(layers.industrie);
-});
+
