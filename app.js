@@ -1,7 +1,7 @@
 const map = L.map('map').setView([51.1, 10.4], 6);
 
-L.tileLayer('https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png', {
-  attribution: '&copy; OpenStreetMap &copy; CARTO',
+L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+  attribution: '&copy; OpenStreetMap contributors',
   maxZoom: 19
 }).addTo(map);
 
@@ -14,7 +14,7 @@ const layers = {
   rail: L.layerGroup()
 };
 
-// Hochwasser WMS (BfG – öffentlich, kann je nach Verfügbarkeit angepasst werden)
+// Hochwasser WMS (BfG)
 const floodWms = L.tileLayer.wms('https://geoportal.bafg.de/arcgis/services/HWRM/HWRM_Aktuell/MapServer/WMSServer', {
   layers: '0',
   format: 'image/png',
@@ -62,7 +62,7 @@ AIRPORTS.forEach(a => {
   layers.airports.addLayer(m);
 });
 
-// Schienennetz – vereinfachter Hinweis-Layer
+// Schienennetz Hinweis
 const railExample = L.polyline([
   [53.55, 10.0], [52.5, 9.7], [51.3, 9.5], [50.1, 8.7], [48.1, 11.6]
 ], { color: '#6b7280', weight: 2, opacity: 0.7 }).bindPopup('Beispiel-Hauptstrecke<br><small>Hinweis: Nähe zu Schienenwegen → potenzielle Gefahrguttransporte möglich</small>');
