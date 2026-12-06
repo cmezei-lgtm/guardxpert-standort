@@ -9,7 +9,13 @@ const NUCLEAR_SITES = [
   { name: "KKW Emsland (stillgelegt)", lat: 52.474, lng: 7.317, type: "KKW" },
   { name: "KKW Isar 2 (stillgelegt)", lat: 48.605, lng: 12.293, type: "KKW" },
   { name: "KKW Neckarwestheim (stillgelegt)", lat: 49.041, lng: 9.175, type: "KKW" },
-  { name: "Forschungszentrum Jülich", lat: 50.905, lng: 6.410, type: "Forschung" }
+  { name: "Forschungszentrum Jülich", lat: 50.905, lng: 6.410, type: "Forschung" },
+  { name: "KKW Doel (BE)", lat: 51.325, lng: 4.259, type: "KKW (Grenzregion)" },
+  { name: "KKW Tihange (BE)", lat: 50.535, lng: 5.273, type: "KKW (Grenzregion)" },
+  { name: "KKW Borssele (NL)", lat: 51.431, lng: 3.717, type: "KKW (Grenzregion)" },
+  { name: "KKW Chooz (FR)", lat: 50.090, lng: 4.789, type: "KKW (Grenzregion)" },
+  { name: "KKW Cattenom (FR)", lat: 49.416, lng: 6.218, type: "KKW (Grenzregion)" },
+  { name: "KKW Fessenheim (FR, stillgelegt)", lat: 47.903, lng: 7.563, type: "KKW (Grenzregion)" },
 ];
 
 const AIRPORTS = [
