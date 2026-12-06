@@ -13,12 +13,18 @@ const layers = {
   rail: L.layerGroup()
 };
 
-const floodNote = L.marker([51.1, 10.4], { opacity: 0 }).bindPopup(
-  '<b>Hochwasser</b><br>Der bundesweite BfG-WMS ist derzeit nicht stabil erreichbar.<br>' +
-  'Offizielle Karten: <a href="https://geoportal.bafg.de/karten/HWRM_Aktuell" target="_blank">BfG HWRM-Portal</a>'
-);
-layers.flood.addLayer(floodNote);
+// Hochwasser: vorerst Hinweis (WMS aktuell nicht stabil erreichbar)
+// Hochwasser NRW (HQ100)
+const floodWms = L.tileLayer.wms('https://www.wms.nrw.de/umwelt/HW_Gefahrenkarte', {
+  layers: 'Tiefen_Ueberflutungsgebiet_mw',
+  format: 'image/png',
+  transparent: true,
+  opacity: 0.6,
+  attribution: 'Hochwasser HQ100: Land NRW (LANUV)'
+});
+layers.flood.addLayer(floodWms);
 
+// Erdbebenzonen
 const quakeLayer = L.geoJSON(EARTHQUAKE_ZONES, {
   style: f => ({
     color: '#d97706',
@@ -32,6 +38,7 @@ const quakeLayer = L.geoJSON(EARTHQUAKE_ZONES, {
 });
 layers.quake.addLayer(quakeLayer);
 
+// Nukleare Standorte
 NUCLEAR_SITES.forEach(s => {
   const m = L.circleMarker([s.lat, s.lng], {
     radius: 8,
@@ -43,6 +50,7 @@ NUCLEAR_SITES.forEach(s => {
   layers.nuclear.addLayer(m);
 });
 
+// Flughäfen
 AIRPORTS.forEach(a => {
   const isMil = a.type === "Militär";
   const m = L.circleMarker([a.lat, a.lng], {
@@ -55,6 +63,7 @@ AIRPORTS.forEach(a => {
   layers.airports.addLayer(m);
 });
 
+// Schienennetz (Beispiel-Hauptstrecken)
 RAIL_LINES.forEach(line => {
   const pl = L.polyline(line, {
     color: '#374151',
@@ -64,10 +73,12 @@ RAIL_LINES.forEach(line => {
   layers.rail.addLayer(pl);
 });
 
+// Initiale Sichtbarkeit
 layers.nuclear.addTo(map);
 layers.quake.addTo(map);
 layers.rail.addTo(map);
 
+// Checkbox-Steuerung
 document.getElementById('ly-flood').addEventListener('change', e => toggle(layers.flood, e.target.checked));
 document.getElementById('ly-quake').addEventListener('change', e => toggle(layers.quake, e.target.checked));
 document.getElementById('ly-nuclear').addEventListener('change', e => toggle(layers.nuclear, e.target.checked));
@@ -79,6 +90,7 @@ function toggle(layer, on) {
   else map.removeLayer(layer);
 }
 
+// Adresssuche
 const searchInput = document.getElementById('search');
 const info = document.getElementById('info');
 let searchTimeout;
