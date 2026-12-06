@@ -14,7 +14,8 @@ const layers = {
   waldbrand: L.layerGroup(),
   starkregen: L.layerGroup(),
   klimaatlas: L.layerGroup(),
-  bergbau: L.layerGroup()
+  bergbau: L.layerGroup(),
+  approach: L.layerGroup()
 };
 
 // Hochwasser: vorerst Hinweis (WMS aktuell nicht stabil erreichbar)
@@ -54,6 +55,20 @@ const bergbauWms = L.tileLayer.wms('https://www.wms.nrw.de/wms/bebu', {
   attribution: 'Bergbauberechtigungen: Bezirksregierung Arnsberg'
 });
 layers.bergbau.addLayer(bergbauWms);
+// Anfluggebiete NRW
+const approachLayer = L.geoJSON(APPROACH_AREAS, {
+  style: {
+    color: '#6366f1',
+    weight: 1,
+    fillColor: '#818cf8',
+    fillOpacity: 0.25
+  },
+  onEachFeature: (f, layer) => {
+    layer.bindPopup(`<b>Anfluggebiet</b><br>${f.properties.name}<br>Richtung ca. ${f.properties.bearing}°`);
+  }
+});
+layers.approach.addLayer(approachLayer);
+
 
 
 
@@ -119,6 +134,7 @@ document.getElementById('ly-waldbrand').addEventListener('change', e => toggle(l
 document.getElementById('ly-starkregen').addEventListener('change', e => toggle(layers.starkregen, e.target.checked));
 document.getElementById('ly-klimaatlas').addEventListener('change', e => toggle(layers.klimaatlas, e.target.checked));
 document.getElementById('ly-bergbau').addEventListener('change', e => toggle(layers.bergbau, e.target.checked));
+document.getElementById('ly-approach').addEventListener('change', e => toggle(layers.approach, e.target.checked));
 
 function toggle(layer, on) {
   if (on) map.addLayer(layer);
