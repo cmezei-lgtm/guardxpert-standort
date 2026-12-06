@@ -218,7 +218,7 @@ let searchMarker = null;
 const REGION_LAYERS = {
   nrw: ['flood', 'quake', 'rail', 'klimaatlas', 'bergbau', 'approach', 'kraftwerke', 'stoerfall'],
   rlp: ['quake_rlp'],
-  other: ['starkregen', 'nuclear', 'airports', 'flood_by', 'quake_eu']
+  base: ['starkregen', 'nuclear', 'airports', 'flood_by', 'quake_eu']
 };
 
 function isInNRW(lat, lng) {
@@ -231,8 +231,8 @@ function isInRLP(lat, lng) {
 function filterLayersByRegion(lat, lng) {
   const inNRW = isInNRW(lat, lng);
   const inRLP = isInRLP(lat, lng);
-  let relevant = [...REGION_LAYERS.other];
-  if (inNRW) relevant = [...REGION_LAYERS.nrw, ...REGION_LAYERS.other];
+  let relevant = [...REGION_LAYERS.base];
+  if (inNRW) relevant = [...REGION_LAYERS.nrw, ...REGION_LAYERS.base];
   if (inRLP) relevant = [...relevant, ...REGION_LAYERS.rlp];
   document.querySelectorAll('.layer-item').forEach(el => {
     const id = el.querySelector('input')?.id?.replace('ly-', '');
