@@ -17,7 +17,9 @@ const layers = {
   bergbau: L.layerGroup(),
   approach: L.layerGroup(),
   kraftwerke: L.layerGroup(),
-  stoerfall: L.layerGroup()
+  stoerfall: L.layerGroup(),
+  flood_by: L.layerGroup(),
+  quake_rlp: L.layerGroup()
 };
 
 // Hochwasser: vorerst Hinweis (WMS aktuell nicht stabil erreichbar)
@@ -167,6 +169,9 @@ AIRPORTS.forEach(a => {
 
 // Checkbox-Steuerung
 document.getElementById('ly-flood').addEventListener('change', e => toggle(layers.flood, e.target.checked));
+document.getElementById('ly-flood-by').addEventListener('change', e => toggle(layers.flood_by, e.target.checked));
+document.getElementById('ly-quake-rlp').addEventListener('change', e => toggle(layers.quake_rlp, e.target.checked));
+
 document.getElementById('ly-quake').addEventListener('change', e => toggle(layers.quake, e.target.checked));
 document.getElementById('ly-nuclear').addEventListener('change', e => toggle(layers.nuclear, e.target.checked));
 document.getElementById('ly-airports').addEventListener('change', e => toggle(layers.airports, e.target.checked));
@@ -211,7 +216,7 @@ let searchMarker = null;
 
 const REGION_LAYERS = {
   nrw: ['flood', 'quake', 'rail', 'klimaatlas', 'bergbau', 'approach', 'kraftwerke', 'stoerfall'],
-  other: ['starkregen', 'nuclear', 'airports']
+  other: ['starkregen', 'nuclear', 'airports', 'flood_by', 'quake_rlp']
 };
 
 function isInNRW(lat, lng) {
@@ -274,6 +279,8 @@ layers.rail.addLayer(railWms);
 
 const LEGENDS = {
   flood: '<span style="color:#3b82f6">■</span> HQ100-Überflutungsgebiete',
+  flood_by: '<span style="color:#3b82f6">■</span> HQ100 Bayern',
+  quake_rlp: '<span style="color:#f59e0b">■</span> Erdbebenzonen RLP',
   quake: '<span style="color:#9ca3af">■</span> Zone 0 &nbsp; <span style="color:#facc15">■</span> Zone 1 &nbsp; <span style="color:#f97316">■</span> Zone 2 &nbsp; <span style="color:#ef4444">■</span> Zone 3',
   nuclear: '<span style="color:#ef4444">●</span> Standort &nbsp; <span style="color:#ef4444">○</span> 5 km &nbsp; <span style="color:#f97316">○</span> 20 km',
   airports: '<span style="color:#3b82f6">●</span> Verkehr &nbsp; <span style="color:#a78bfa">●</span> Militär',
@@ -337,3 +344,15 @@ function renderStoerfall() {
 renderStoerfall();
 
 
+
+// Erdbebenzonen RLP
+const quakeRlp = L.tileLayer.wms('https://www.geoportal.rlp.de/mapbender/php/wms.php', {
+  layers: '27741',
+  styles: '',
+  version: '1.1.1',
+  format: 'image/png',
+  transparent: true,
+  opacity: 0.5,
+  attribution: 'Erdbeben: LGB RLP'
+});
+layers.quake_rlp.addLayer(quakeRlp);
