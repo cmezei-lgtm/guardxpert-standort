@@ -14,7 +14,16 @@
   header h1 { margin: 0; font-size: 1.15rem; font-weight: 600; }
   #search { flex: 1; max-width: 420px; padding: 0.5rem 0.75rem; border: 1px solid #e5e7eb; border-radius: 8px; font-size: 0.95rem; }
   #map { height: calc(100vh - 56px); }
-  .panel { position: absolute; top: 70px; right: 12px; z-index: 1000; background: #fff; border-radius: 12px; box-shadow: 0 4px 24px rgba(0,0,0,.12); padding: 1rem; width: 260px; max-height: calc(100vh - 100px); overflow-y: auto; }
+  .panel { position: absolute; top: 70px; right: 12px; z-index: 1000; background: #fff; border-radius: 12px; box-shadow: 0 4px 24px rgba(0,0,0,.12); padding: 1rem; width: 260px; max-height: calc(100vh - 100px); overflow-y: auto; transition: transform 0.2s ease; }
+  .panel-toggle { display: none; position: absolute; top: 70px; right: 12px; z-index: 1001; background: #fff; border: 1px solid #e5e7eb; border-radius: 8px; padding: 0.5rem 0.75rem; font-size: 0.85rem; cursor: pointer; box-shadow: 0 2px 8px rgba(0,0,0,.1); }
+  @media (max-width: 768px) {
+    .panel { width: 220px; max-height: 50vh; }
+    .panel.collapsed { transform: translateX(calc(100% + 12px)); }
+    .panel-toggle { display: block; }
+    .info { max-width: 200px; font-size: 0.7rem; }
+    header h1 { font-size: 1rem; }
+    #search { max-width: none; }
+  }
   .panel h3 { margin: 0 0 0.75rem; font-size: 0.95rem; }
   .layer-item { display: flex; align-items: center; gap: 0.5rem; margin-bottom: 0.5rem; font-size: 0.9rem; }
   .layer-item input { margin: 0; }
@@ -32,6 +41,7 @@
 </header>
 <div id="map"></div>
 
+<button class="panel-toggle" onclick="document.querySelector('.panel').classList.toggle('collapsed')">Layer</button>
 <div class="panel">
   <h3>Layer</h3>
   <label class="layer-item"><input type="checkbox" id="ly-flood"> Hochwasser HQ100 (NRW)</label>
