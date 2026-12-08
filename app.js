@@ -27,6 +27,8 @@ const layers = {
 // Hochwasser NRW (HQ100)
 const floodWms = L.tileLayer.wms('https://www.wms.nrw.de/umwelt/HW_Gefahrenkarte', {
   layers: 'Tiefen_Ueberflutungsgebiet_mw',
+  styles: '',
+  version: '1.1.1',
   format: 'image/png',
   transparent: true,
   opacity: 0.6,
