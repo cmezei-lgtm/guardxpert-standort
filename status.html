@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>WMS-Status – Standortrisiken</title>
+<style>
+  body { font-family: system-ui, sans-serif; max-width: 800px; margin: 2rem auto; padding: 0 1rem; color: #111; }
+  h1 { border-bottom: 2px solid #222; padding-bottom: 0.3rem; }
+  table { width: 100%; border-collapse: collapse; margin-top: 1rem; }
+  th, td { text-align: left; padding: 0.6rem; border-bottom: 1px solid #e5e7eb; }
+  th { background: #f9fafb; }
+  .ok { color: #16a34a; }
+  .err { color: #dc2626; }
+  .pending { color: #d97706; }
+  button { padding: 0.5rem 1rem; border: 1px solid #d1d5db; border-radius: 6px; background: #fff; cursor: pointer; }
+  button:hover { background: #f3f4f6; }
+  .note { color: #6b7280; font-size: 0.85rem; margin-top: 1rem; }
+</style>
+</head>
+<body>
+<h1>WMS-Status</h1>
+<p>Prüfung der Kartendienste. <button onclick="checkAll()">Jetzt prüfen</button></p>
+<table>
+  <thead><tr><th>Layer</th><th>Dienst</th><th>Status</th></tr></thead>
+  <tbody id="results"></tbody>
+</table>
+<p class="note">Stand: <span id="ts"></span> · Prüfung erfolgt clientseitig.</p>
+<p><a href="index.html">← Zurück zur Karte</a></p>
+
+<script>
+const services = [
+  { name: 'Hochwasser HQ100 (NRW)', url: 'https://www.wms.nrw.de/umwelt/HW_Gefahrenkarte?SERVICE=WMS&VERSION=1.1.1&REQUEST=GetCapabilities' },
+  { name: 'Hochwasser HQ100 (Bayern)', url: 'https://www.lfu.bayern.de/gdi/wms/wasser/ueberschwemmungsgebiete?SERVICE=WMS&VERSION=1.3.0&REQUEST=GetCapabilities' },
+  { name: 'Erdbebenzonen (NRW)', url: 'https://www.wms.nrw.de/gd/ez?SERVICE=WMS&VERSION=1.3.0&REQUEST=GetCapabilities' },
+  { name: 'Erdbebenzonen (RLP)', url: 'https://mapserver.lgb-rlp.de/cgi-bin/mc_erdbeben?SERVICE=WMS&VERSION=1.1.1&REQUEST=GetCapabilities' },
+  { name: 'Erdbebengefährdung (Europa)', url: 'https://sdi.gfz.de/geoserver/geonode/seismic_hazard/ows?SERVICE=WMS&VERSION=1.1.1&REQUEST=GetCapabilities' },
+  { name: 'Starkregen (BKG)', url: 'https://sgx.geodatenzentrum.de/wms_starkregen?SERVICE=WMS&VERSION=1.3.0&REQUEST=GetCapabilities' },
+  { name: 'Schienennetz (NRW)', url: 'https://www.wms.nrw.de/geobasis/wms_nw_inspire-verkehrsnetze?SERVICE=WMS&VERSION=1.3.0&REQUEST=GetCapabilities' },
+  { name: 'Waldbrandgefahr (NRW)', url: 'https://www.wms.nrw.de/umwelt/klimaatlas?SERVICE=WMS&VERSION=1.3.0&REQUEST=GetCapabilities' },
+  { name: 'Bergbau (NRW)', url: 'https://www.wms.nrw.de/umwelt/bergbau?SERVICE=WMS&VERSION=1.3.0&REQUEST=GetCapabilities' },
+  { name: 'Kraftwerke (NRW)', url: 'https://www.wms.nrw.de/umwelt/energieatlas?SERVICE=WMS&VERSION=1.3.0&REQUEST=GetCapabilities' }
+];
+
+async function check(svc) {
+  try {
+    const r = await fetch(svc.url, { method: 'HEAD', mode: 'no-cors' });
+    return 'ok';
+  } catch {
+    return 'err';
+  }
+}
+
+async function checkAll() {
+  const tbody = document.getElementById('results');
+  tbody.innerHTML = '';
+  document.getElementById('ts').textContent = new Date().toLocaleString('de-DE');
+  for (const svc of services) {
+    const row = document.createElement('tr');
+    row.innerHTML = `<td>${svc.name}</td><td style="font-size:0.75rem;color:#6b7280">${svc.url.split('?')[0]}</td><td class="pending">prüfe…</td>`;
+    tbody.appendChild(row);
+    const status = await check(svc);
+    row.querySelector('td:last-child').className = status;
+    row.querySelector('td:last-child').textContent = status === 'ok' ? 'erreichbar' : 'nicht erreichbar';
+  }
+}
+
+checkAll();
+</script>
+</body>
+</html>
