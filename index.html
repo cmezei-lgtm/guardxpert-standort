@@ -32,7 +32,20 @@
   .swatch { width: 14px; height: 14px; border-radius: 3px; }
   .info { position: absolute; bottom: 12px; left: 12px; z-index: 1000; background: #fff; padding: 0.6rem 0.8rem; border-radius: 8px; font-size: 0.8rem; box-shadow: 0 2px 8px rgba(0,0,0,.1); max-width: 320px; }
   .hint { color: #6b7280; font-size: 0.75rem; margin-top: 0.5rem; }
+  .modal { display: none; position: fixed; inset: 0; background: rgba(0,0,0,.5); z-index: 2000; align-items: center; justify-content: center; }
+  .modal.open { display: flex; }
+  .modal-content { background: #fff; border-radius: 12px; padding: 1.5rem; width: 90%; max-width: 420px; max-height: 90vh; overflow-y: auto; }
+  .modal h3 { margin: 0 0 1rem; }
+  .modal label { display: block; font-size: 0.85rem; margin-bottom: 0.25rem; color: #374151; }
+  .modal input { width: 100%; padding: 0.5rem; border: 1px solid #e5e7eb; border-radius: 6px; margin-bottom: 0.75rem; font-size: 0.95rem; }
+  .modal .disclaimer { font-size: 0.75rem; color: #6b7280; margin: 0.75rem 0; line-height: 1.4; }
+  .modal-buttons { display: flex; gap: 0.5rem; margin-top: 1rem; }
+  .modal button { padding: 0.5rem 1rem; border-radius: 6px; border: 1px solid #e5e7eb; background: #fff; cursor: pointer; }
+  .modal button.primary { background: #1d4ed8; color: #fff; border-color: #1d4ed8; }
+  .anfrage-btn { position: absolute; bottom: 12px; right: 12px; z-index: 1000; background: #1d4ed8; color: #fff; border: none; border-radius: 8px; padding: 0.6rem 1rem; font-size: 0.9rem; cursor: pointer; box-shadow: 0 2px 8px rgba(0,0,0,.15); }
+
 </style>
+<script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>
 </head>
 <body>
 <header>
@@ -63,6 +76,34 @@
   <p class="hint"><a href="hilfe.html" target="_blank">Hilfe <a href="hilfe.html" target="_blank">Hilfe & Legenden</a> Legenden</a> · <a href="status.html" target="_blank">WMS-Status</a> · Orientierungshilfe, keine amtliche Auskunft.</p>
 </div>
 
+
+<button class="anfrage-btn" onclick="openAnfrage()">Standortanalyse anfragen</button>
+
+<div class="modal" id="anfrage-modal">
+  <div class="modal-content">
+    <h3>Standortanalyse anfragen</h3>
+    <form id="anfrage-form">
+      <label>Adresse / Standort</label>
+      <input type="text" name="adresse" id="anfrage-adresse" required>
+      <label>Name</label>
+      <input type="text" name="name" required>
+      <label>E-Mail</label>
+      <input type="email" name="email" required>
+      <label>Firma (optional)</label>
+      <input type="text" name="firma">
+      <div class="cf-turnstile" data-sitekey="TURNSTILE_SITEKEY"></div>
+      <p class="disclaimer">
+        Mit dem Absenden erklärst du dich mit der Verarbeitung deiner Daten zur Bearbeitung der Anfrage einverstanden. 
+        Wir bemühen uns, zeitnah mit einer Einschätzung zu antworten. Weitere Infos in der Datenschutzerklärung.
+      </p>
+      <div class="modal-buttons">
+        <button type="button" onclick="closeAnfrage()">Abbrechen</button>
+        <button type="submit" class="primary">Anfrage senden</button>
+      </div>
+    </form>
+  </div>
+</div>
+
 <div class="info" id="info">
   <b>Standortrisiken</b><br>
   <small>
@@ -71,6 +112,41 @@
     Schienennetz (NRW)
   </small>
 </div>
+
+
+<script>
+function openAnfrage() {
+  const search = document.getElementById('search');
+  document.getElementById('anfrage-adresse').value = search?.value || '';
+  document.getElementById('anfrage-modal').classList.add('open');
+}
+function closeAnfrage() {
+  document.getElementById('anfrage-modal').classList.remove('open');
+}
+document.getElementById('anfrage-form').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const form = e.target;
+  const data = new FormData(form);
+  const btn = form.querySelector('button[type=submit]');
+  btn.disabled = true;
+  btn.textContent = 'Sende…';
+  try {
+    const res = await fetch('/api/anfrage', { method: 'POST', body: data });
+    const json = await res.json();
+    if (res.ok && json.success) {
+      alert('Anfrage gesendet. Du erhältst eine Kopie per E-Mail.');
+      closeAnfrage();
+      form.reset();
+    } else {
+      alert(json.error || 'Fehler beim Senden');
+    }
+  } catch {
+    alert('Netzwerkfehler');
+  }
+  btn.disabled = false;
+  btn.textContent = 'Anfrage senden';
+});
+</script>
 
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <script src="layers.js"></script>
