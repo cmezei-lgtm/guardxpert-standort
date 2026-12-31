@@ -84,17 +84,16 @@
     <h3>Standortanalyse anfragen</h3>
     <form id="anfrage-form">
       <label>Adresse / Standort</label>
-      <input type="text" name="adresse" id="anfrage-adresse" required>
+      <input type="text" name="adresse" id="anfrage-adresse" maxlength="200" required>
       <label>Name</label>
-      <input type="text" name="name" required>
+      <input type="text" name="name" maxlength="100" autocomplete="name" required>
       <label>E-Mail</label>
-      <input type="email" name="email" required>
+      <input type="email" name="email" maxlength="254" autocomplete="email" required>
       <label>Firma (optional)</label>
-      <input type="text" name="firma">
+      <input type="text" name="firma" maxlength="120" autocomplete="organization">
       <div class="cf-turnstile" data-sitekey="0x4AAAAAAHK7e5DToCZzRxIa"></div>
       <p class="disclaimer">
-        Mit dem Absenden erklärst du dich mit der Verarbeitung deiner Daten zur Bearbeitung der Anfrage einverstanden. 
-        Wir bemühen uns, zeitnah mit einer Einschätzung zu antworten. Weitere Infos in der Datenschutzerklärung.
+        Wir verarbeiten Ihre Angaben, um Ihre Anfrage zu bearbeiten und zu beantworten. Wir bemühen uns, zeitnah mit einer Einschätzung auf Sie zurückzukommen. Weitere Informationen in unserer <a href="https://guardxpert.de/datenschutzerklaerung-2/" target="_blank" rel="noopener">Datenschutzerklärung</a>.
       </p>
       <div class="modal-buttons">
         <button type="button" onclick="closeAnfrage()">Abbrechen</button>
@@ -115,6 +114,9 @@
 
 
 <script>
+if (new URLSearchParams(location.search).has('anfragetest')) {
+  document.querySelector('.anfrage-btn').style.display = '';
+}
 function openAnfrage() {
   const search = document.getElementById('search');
   document.getElementById('anfrage-adresse').value = search?.value || '';
@@ -137,14 +139,16 @@ document.getElementById('anfrage-form').addEventListener('submit', async (e) => 
     const res = await fetch('/api/anfrage', { method: 'POST', body: data });
     const json = await res.json();
     if (res.ok && json.success) {
-      alert('Anfrage gesendet. Du erhältst eine Kopie per E-Mail.');
+      alert(json.confirmed ? 'Vielen Dank! Ihre Anfrage wurde gesendet. Eine Bestätigung geht an Ihre E-Mail-Adresse.' : 'Vielen Dank! Ihre Anfrage wurde gesendet.');
       closeAnfrage();
       form.reset();
     } else {
-      alert((json.error || 'Fehler beim Senden') + (json.details ? '\n\n' + json.details : ''));
+      alert(json.error || 'Fehler beim Senden');
+      if (window.turnstile) turnstile.reset();
     }
   } catch {
-    alert('Netzwerkfehler');
+    alert('Netzwerkfehler. Bitte erneut versuchen.');
+    if (window.turnstile) turnstile.reset();
   }
   btn.disabled = false;
   btn.textContent = 'Anfrage senden';
