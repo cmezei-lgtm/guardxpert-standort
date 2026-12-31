@@ -68,8 +68,12 @@ Wir bemühen uns, zeitnah mit einer Einschätzung zu antworten.
     });
     
     if (!mailRes.ok) {
-      console.error('MailChannels error:', await mailRes.text());
-      return new Response(JSON.stringify({ error: 'E-Mail konnte nicht gesendet werden' }), { 
+      const mailErr = await mailRes.text();
+      console.error('MailChannels error:', mailErr);
+      return new Response(JSON.stringify({ 
+        error: 'E-Mail konnte nicht gesendet werden',
+        details: mailErr.slice(0, 200)
+      }), { 
         status: 500, 
         headers: { 'Content-Type': 'application/json' } 
       });
