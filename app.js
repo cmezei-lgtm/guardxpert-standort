@@ -36,8 +36,52 @@ const layers = {
 
 // Hochwasser NRW (HQ100)
 const floodWms = wmsLayer('flood', 0.6, 'Hochwasser HQ100: Land NRW (LANUV)');
-// EU Seismic Hazard (GFZ)
-const quakeEu = wmsLayer('quake_eu', 0.6, 'Erdbebengefährdung: GSHAP / Giardini et al. 1999, GFZ');
+// Erdbebengefährdung DACH (ESHM20, lokal vorgehalten)
+// Spitzenbodenbeschleunigung in g, 10 % Überschreitung in 50 Jahren, Felsuntergrund
+const QUAKE_CLASSES = [
+  { min: 0, color: '#cbd5e1', label: 'sehr gering', range: 'unter 0,02 g' },
+  { min: 0.02, color: '#fde047', label: 'gering', range: '0,02–0,04 g' },
+  { min: 0.04, color: '#fbbf24', label: 'leicht erhöht', range: '0,04–0,07 g' },
+  { min: 0.07, color: '#f97316', label: 'erhöht', range: '0,07–0,10 g' },
+  { min: 0.1, color: '#dc2626', label: 'deutlich erhöht', range: 'ab 0,10 g' }
+];
+map.createPane('quakePane').style.zIndex = 250;
+layers.quake_eu.addLayer(L.imageOverlay('data/eshm20.png', [[45.7, 5.8], [55.15, 17.25]], {
+  pane: 'quakePane', opacity: 0.75, interactive: false}));
+const QUAKE_ATTR = 'Erdbeben: <a href="https://doi.org/10.12686/a15" target="_blank" rel="noopener">ESHM20, Danciu et al. 2021</a> (<a href="https://creativecommons.org/licenses/by/4.0/deed.de" target="_blank" rel="noopener">CC BY 4.0</a>, bearbeitet)';
+let quakeGrid = null, quakePoint = null;
+function loadQuakeGrid() {
+  if (quakeGrid) return;
+  fetch('data/eshm20.json').then(r => r.json()).then(g => { quakeGrid = g; updateLegend(); })
+    .catch(() => {});
+}
+function quakeValue(lat, lng) {
+  const g = quakeGrid;
+  if (!g) return null;
+  const fr = (lat - g.lat0) / g.step, fc = (lng - g.lon0) / g.step;
+  const r = Math.floor(fr), c = Math.floor(fc);
+  if (r < 0 || c < 0 || r >= g.rows - 1 || c >= g.cols - 1) return null;
+  const at = (i, j) => g.v[i * g.cols + j];
+  const a = at(r, c), b = at(r, c + 1), d = at(r + 1, c), e = at(r + 1, c + 1);
+  if (Math.min(a, b, d, e) < 0) return null;
+  const tr = fr - r, tc = fc - c;
+  return ((a * (1 - tc) + b * tc) * (1 - tr) + (d * (1 - tc) + e * tc) * tr) / 10000;
+}
+function quakeLegend() {
+  let html = '<b>Erdbebengefährdung</b><br>';
+  if (quakePoint && quakeGrid) {
+    const v = quakeValue(quakePoint.lat, quakePoint.lng);
+    if (v === null) html += `<i>${quakePoint.label}: außerhalb des Gebiets</i><br>`;
+    else {
+      const k = QUAKE_CLASSES.filter(x => v >= x.min).pop();
+      const cls = x => QUAKE_CLASSES.filter(c => x >= c.min).pop();
+      const digits = cls(+v.toFixed(2)) === k ? 2 : 3;
+      const val = v < 0.005 ? 'unter 0,01' : v.toFixed(digits).replace('.', ',');
+      html += `<i>${quakePoint.label}: ${k.label} (${val} g)</i><br>`;
+    }
+  } else html += '<i>Klick auf die Karte zeigt den Wert</i><br>';
+  return html + QUAKE_CLASSES.map(k => `<span style="color:${k.color}">■</span> ${k.label} (${k.range})`).join('<br>');
+}
 
 // Starkregen (BKG Hinweiskarte, außergewöhnliches Ereignis)
 const starkregenWms = wmsLayer('starkregen', 0.65, 'Starkregen: BKG Hinweiskarte');
@@ -163,6 +207,10 @@ if (stoerFilter) {
 
 
 function toggle(layer, on) {
+  if (layer === layers.quake_eu) {
+    if (on) { loadQuakeGrid(); map.attributionControl.addAttribution(QUAKE_ATTR); }
+    else map.attributionControl.removeAttribution(QUAKE_ATTR);
+  }
   if (on) map.addLayer(layer);
   else map.removeLayer(layer);
   updateLegend();
@@ -214,6 +262,7 @@ async function geocode(q) {
     if (data && data[0]) {
       const { lat, lon, display_name } = data[0];
       map.setView([+lat, +lon], 13);
+      quakePoint = { lat: +lat, lng: +lon, label: 'Gesuchter Ort' };
       filterLayersByRegion(+lat, +lon);
       if (searchMarker) map.removeLayer(searchMarker);
       searchMarker = L.marker([+lat, +lon]).addTo(map)
@@ -222,6 +271,7 @@ async function geocode(q) {
       info.innerHTML = `<b>${display_name.split(',')[0]}</b>`;
     } else {
       info.textContent = 'Kein Treffer.';
+      quakePoint = null; updateLegend();
       if (searchMarker) { map.removeLayer(searchMarker); searchMarker = null; }
     }
   } catch (err) {
@@ -230,6 +280,7 @@ async function geocode(q) {
 }
 
 map.on('click', e => {
+  if (map.hasLayer(layers.quake_eu)) { quakePoint = { lat: e.latlng.lat, lng: e.latlng.lng, label: 'Gewählter Punkt' }; updateLegend(); }
   info.innerHTML = `Position: ${e.latlng.lat.toFixed(4)}, ${e.latlng.lng.toFixed(4)}`;
 });
 
@@ -239,7 +290,7 @@ const railWms = wmsLayer('rail', 0.4, 'Schienennetz: Geobasis NRW (INSPIRE)');
 
 const LEGENDS = {
   flood: '<span style="color:#3b82f6">■</span> HQ100-Überflutungsgebiete',
-  quake_eu: '<span style="color:#ef4444">■</span> Erdbebengefährdung Europa',
+  get quake_eu() { return quakeLegend(); },
   quake: '<span style="color:#9ca3af">■</span> Zone 0 &nbsp; <span style="color:#facc15">■</span> Zone 1 &nbsp; <span style="color:#f97316">■</span> Zone 2 &nbsp; <span style="color:#ef4444">■</span> Zone 3',
   nuclear: '<span style="color:#ef4444">●</span> Standort &nbsp; <span style="color:#ef4444">○</span> 5 km &nbsp; <span style="color:#f97316">○</span> 20 km',
   airports: '<span style="color:#3b82f6">●</span> Verkehr &nbsp; <span style="color:#a78bfa">●</span> Militär',
