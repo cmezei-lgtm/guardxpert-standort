@@ -29,7 +29,11 @@ export async function onRequestPost(context) {
     });
     const turnstileData = await turnstileRes.json();
     if (!turnstileData.success) {
-      return new Response(JSON.stringify({ error: 'Spam-Schutz fehlgeschlagen' }), { 
+      console.error('Turnstile failed:', JSON.stringify(turnstileData));
+      return new Response(JSON.stringify({ 
+        error: 'Spam-Schutz fehlgeschlagen',
+        details: turnstileData['error-codes'] || []
+      }), { 
         status: 403, 
         headers: { 'Content-Type': 'application/json' } 
       });
