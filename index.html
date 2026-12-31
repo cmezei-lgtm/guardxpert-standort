@@ -141,7 +141,7 @@ document.getElementById('anfrage-form').addEventListener('submit', async (e) => 
       closeAnfrage();
       form.reset();
     } else {
-      alert(json.error || 'Fehler beim Senden');
+      alert((json.error || 'Fehler beim Senden') + (json.details ? '\n\n' + json.details : ''));
     }
   } catch {
     alert('Netzwerkfehler');
