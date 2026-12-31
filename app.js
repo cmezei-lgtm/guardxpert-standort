@@ -1,9 +1,22 @@
 const map = L.map('map').setView([51.1, 10.4], 6);
 
 L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
-  attribution: '&copy; OpenStreetMap contributors',
+  attribution: '&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a>-Mitwirkende',
   maxZoom: 19
 }).addTo(map);
+
+map.attributionControl.addAttribution('<a href="https://guardxpert.de/impressum/" target="_blank" rel="noopener">Impressum</a> · <a href="https://guardxpert.de/datenschutzerklaerung-2/" target="_blank" rel="noopener">Datenschutz</a>');
+
+// Adressen und Layernamen der Kartendienste stehen zentral in services.js
+function wmsLayer(key, opacity, attribution) {
+  const svc = WMS_SERVICES[key];
+  const layer = L.tileLayer.wms(svc.url, {
+    layers: svc.layers, styles: '', version: svc.version,
+    format: 'image/png', transparent: true, opacity, attribution
+  });
+  layers[key].addLayer(layer);
+  return layer;
+}
 
 const layers = {
   flood: L.layerGroup(),
@@ -18,62 +31,20 @@ const layers = {
   approach: L.layerGroup(),
   kraftwerke: L.layerGroup(),
   stoerfall: L.layerGroup(),
-  flood_by: L.layerGroup(),
-  quake_rlp: L.layerGroup(),
   quake_eu: L.layerGroup()
 };
 
-// Hochwasser: vorerst Hinweis (WMS aktuell nicht stabil erreichbar)
 // Hochwasser NRW (HQ100)
-const floodWms = L.tileLayer.wms('https://www.wms.nrw.de/umwelt/HW_Gefahrenkarte', {
-  layers: 'Tiefen_Ueberflutungsgebiet_mw',
-  styles: '',
-  version: '1.1.1',
-  format: 'image/png',
-  transparent: true,
-  opacity: 0.6,
-  attribution: 'Hochwasser HQ100: Land NRW (LANUV)'
-});
-layers.flood.addLayer(floodWms);
+const floodWms = wmsLayer('flood', 0.6, 'Hochwasser HQ100: Land NRW (LANUV)');
 // EU Seismic Hazard (GFZ)
-const quakeEu = L.tileLayer.wms('https://sdi.gfz.de/geoserver/geonode/seismic_hazard/ows', {
-  layers: 'seismic_hazard',
-  styles: '',
-  version: '1.1.1',
-  format: 'image/png',
-  transparent: true,
-  opacity: 0.6,
-  attribution: 'Seismic Hazard: GFZ / GEM'
-});
-layers.quake_eu.addLayer(quakeEu);
+const quakeEu = wmsLayer('quake_eu', 0.6, 'Erdbebengefährdung: GSHAP / Giardini et al. 1999, GFZ');
 
 // Starkregen (BKG Hinweiskarte, außergewöhnliches Ereignis)
-const starkregenWms = L.tileLayer.wms('https://sgx.geodatenzentrum.de/wms_starkregen', {
-  layers: 'tiefe_agw',
-  format: 'image/png',
-  transparent: true,
-  opacity: 0.65,
-  attribution: 'Starkregen: BKG Hinweiskarte'
-});
-layers.starkregen.addLayer(starkregenWms);
+const starkregenWms = wmsLayer('starkregen', 0.65, 'Starkregen: BKG Hinweiskarte');
 // Klimaatlas NRW – Waldbrandgefahr (Tage mit Index ≥ 4)
-const klimaatlasWms = L.tileLayer.wms('https://www.wms.nrw.de/umwelt/klimaanpassung_wald', {
-  layers: '79',
-  format: 'image/png',
-  transparent: true,
-  opacity: 0.6,
-  attribution: 'Waldbrandgefahr: LANUV Klimaatlas NRW'
-});
-layers.klimaatlas.addLayer(klimaatlasWms);
+const klimaatlasWms = wmsLayer('klimaatlas', 0.6, 'Waldbrandgefahr: LANUV Klimaatlas NRW');
 // Bergbauberechtigungen NRW
-const bergbauWms = L.tileLayer.wms('https://www.wms.nrw.de/wms/bebu', {
-  layers: '0,1,2,3,4,5,6',
-  format: 'image/png',
-  transparent: true,
-  opacity: 0.5,
-  attribution: 'Bergbauberechtigungen: Bezirksregierung Arnsberg'
-});
-layers.bergbau.addLayer(bergbauWms);
+const bergbauWms = wmsLayer('bergbau', 0.5, 'Bergbauberechtigungen: Bezirksregierung Arnsberg');
 // Anfluggebiete NRW
 const approachLayer = L.geoJSON(APPROACH_AREAS, {
   style: {
@@ -89,16 +60,7 @@ const approachLayer = L.geoJSON(APPROACH_AREAS, {
 });
 layers.approach.addLayer(approachLayer);
 // Kraftwerke (Erneuerbare NRW)
-const kraftWms = L.tileLayer.wms('https://www.wms.nrw.de/umwelt/erneuerbare_energien_nrw', {
-  layers: 'Freiflaechen_PVinbetrieb,Gebaeudeflaechen_PVinbetrieb',
-  styles: '',
-  version: '1.3.0',
-  format: 'image/png',
-  transparent: true,
-  opacity: 0.7,
-  attribution: 'Kraftwerke: LANUV Energieatlas'
-});
-layers.kraftwerke.addLayer(kraftWms);
+const kraftWms = wmsLayer('kraftwerke', 0.7, 'Kraftwerke: LANUV Energieatlas');
 // Konventionelle Großkraftwerke (Auswahl)
 const KONV_KRAFT = [
   { name: "Neurath", lat: 51.036, lng: 6.613, type: "Braunkohle" },
@@ -122,14 +84,7 @@ KONV_KRAFT.forEach(k => {
 
 // Erdbebenzonen
 // Erdbebenzonen NRW (WMS)
-const quakeWms = L.tileLayer.wms('https://www.wms.nrw.de/gd/erdbeben', {
-  layers: 'Erdbebenzonen',
-  format: 'image/png',
-  transparent: true,
-  opacity: 0.55,
-  attribution: 'Erdbebenzonen: Geologischer Dienst NRW'
-});
-layers.quake.addLayer(quakeWms);
+const quakeWms = wmsLayer('quake', 0.55, 'Erdbebenzonen: Geologischer Dienst NRW');
 
 // Nukleare Standorte
 NUCLEAR_SITES.forEach(s => {
@@ -184,8 +139,6 @@ AIRPORTS.forEach(a => {
 
 // Checkbox-Steuerung
 document.getElementById('ly-flood').addEventListener('change', e => toggle(layers.flood, e.target.checked));
-document.getElementById('ly-flood-by').addEventListener('change', e => toggle(layers.flood_by, e.target.checked));
-document.getElementById('ly-quake-rlp').addEventListener('change', e => toggle(layers.quake_rlp, e.target.checked));
 document.getElementById('ly-quake-eu').addEventListener('change', e => toggle(layers.quake_eu, e.target.checked));
 
 document.getElementById('ly-quake').addEventListener('change', e => toggle(layers.quake, e.target.checked));
@@ -232,43 +185,24 @@ let searchMarker = null;
 
 const REGION_LAYERS = {
   nrw: ['flood', 'quake', 'rail', 'klimaatlas', 'bergbau', 'approach', 'kraftwerke', 'stoerfall'],
-  rlp: ['quake_rlp'],
-  base: ['starkregen', 'nuclear', 'airports', 'flood_by', 'quake_eu']
+  base: ['starkregen', 'nuclear', 'airports', 'quake_eu']
 };
 
 function isInNRW(lat, lng) {
   return lat >= 50.3 && lat <= 52.6 && lng >= 5.8 && lng <= 9.5;
 }
-function isInRLP(lat, lng) {
-  return lat >= 49.1 && lat <= 50.5 && lng >= 6.1 && lng <= 8.5;
-}
 
 function filterLayersByRegion(lat, lng) {
   const inNRW = isInNRW(lat, lng);
-  const inRLP = isInRLP(lat, lng);
-  let relevant = [...REGION_LAYERS.base];
-  if (inNRW) relevant = [...REGION_LAYERS.nrw, ...REGION_LAYERS.base];
-  if (inRLP) relevant = [...relevant, ...REGION_LAYERS.rlp];
-  // Always show base layers, hide only region-specific ones that don't match
-  document.querySelectorAll('.layer-item').forEach(el => {
-    const id = el.querySelector('input')?.id?.replace('ly-', '');
-    if (!id) return;
-    const isBase = REGION_LAYERS.base.includes(id);
-    const isNRW = REGION_LAYERS.nrw.includes(id);
-    const isRLP = REGION_LAYERS.rlp.includes(id);
-    if (isBase) el.style.display = '';
-    else if (isNRW) el.style.display = inNRW ? '' : 'none';
-    else if (isRLP) el.style.display = inRLP ? '' : 'none';
-    else el.style.display = '';
-  });
-  // Turn off non-relevant active layers
-  for (const [key, layer] of Object.entries(layers)) {
-    if (!relevant.includes(key) && map.hasLayer(layer)) {
-      map.removeLayer(layer);
-      const cb = document.getElementById('ly-' + key.replace('_', '-'));
-      if (cb) cb.checked = false;
+  for (const key of REGION_LAYERS.nrw) {
+    const cb = document.getElementById('ly-' + key);
+    cb.closest('.layer-item').style.display = inNRW ? '' : 'none';
+    if (!inNRW && map.hasLayer(layers[key])) {
+      map.removeLayer(layers[key]);
+      cb.checked = false;
     }
   }
+  if (stoerFilter) stoerFilter.style.display = inNRW ? '' : 'none';
   updateLegend();
 }
 
@@ -300,22 +234,11 @@ map.on('click', e => {
 });
 
 // Schienennetz NRW
-const railWms = L.tileLayer.wms('https://www.wms.nrw.de/geobasis/wms_nw_inspire-verkehrsnetze_atkis-basis-dlm', {
-  layers: 'TN.RailTransportNetwork.RailwayLink',
-  styles: '',
-  version: '1.3.0',
-  format: 'image/png',
-  transparent: true,
-  opacity: 0.4,
-  attribution: 'Schienennetz: Geobasis NRW (INSPIRE)'
-});
-layers.rail.addLayer(railWms);
+const railWms = wmsLayer('rail', 0.4, 'Schienennetz: Geobasis NRW (INSPIRE)');
 
 
 const LEGENDS = {
   flood: '<span style="color:#3b82f6">■</span> HQ100-Überflutungsgebiete',
-  flood_by: '<span style="color:#3b82f6">■</span> HQ100 Bayern',
-  quake_rlp: '<span style="color:#f59e0b">■</span> Erdbebenzonen RLP',
   quake_eu: '<span style="color:#ef4444">■</span> Erdbebengefährdung Europa',
   quake: '<span style="color:#9ca3af">■</span> Zone 0 &nbsp; <span style="color:#facc15">■</span> Zone 1 &nbsp; <span style="color:#f97316">■</span> Zone 2 &nbsp; <span style="color:#ef4444">■</span> Zone 3',
   nuclear: '<span style="color:#ef4444">●</span> Standort &nbsp; <span style="color:#ef4444">○</span> 5 km &nbsp; <span style="color:#f97316">○</span> 20 km',
@@ -378,17 +301,3 @@ function renderStoerfall() {
   });
 }
 renderStoerfall();
-
-
-
-// Erdbebenzonen RLP
-const quakeRlp = L.tileLayer.wms('https://mapserver.lgb-rlp.de/cgi-bin/mc_erdbeben', {
-  layers: 'Erdbebenzonen',
-  styles: '',
-  version: '1.1.1',
-  format: 'image/png',
-  transparent: true,
-  opacity: 0.5,
-  attribution: 'Erdbeben: LGB RLP'
-});
-layers.quake_rlp.addLayer(quakeRlp);

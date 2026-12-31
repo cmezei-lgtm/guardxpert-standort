@@ -6,7 +6,7 @@
 <title>Standortrisiken – GuardXpert</title>
   <link rel="icon" type="image/png" sizes="32x32" href="favicon.png">
   <link rel="icon" type="image/png" sizes="192x192" href="favicon-192.png">
-<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+<link rel="stylesheet" href="vendor/leaflet/leaflet.css" />
 <style>
   * { box-sizing: border-box; }
   body { margin: 0; font-family: system-ui, -apple-system, sans-serif; background: #f3f4f6; color: #111; }
@@ -31,6 +31,7 @@
   .legend div { display: flex; align-items: center; gap: 0.4rem; margin-bottom: 0.25rem; }
   .swatch { width: 14px; height: 14px; border-radius: 3px; }
   .info { position: absolute; bottom: 12px; left: 12px; z-index: 1000; background: #fff; padding: 0.6rem 0.8rem; border-radius: 8px; font-size: 0.8rem; box-shadow: 0 2px 8px rgba(0,0,0,.1); max-width: 320px; }
+  @media (max-width: 768px) { .info { bottom: 108px; } }
   .hint { color: #6b7280; font-size: 0.75rem; margin-top: 0.5rem; }
   .modal { display: none; position: fixed; inset: 0; background: rgba(0,0,0,.5); z-index: 2000; align-items: center; justify-content: center; }
   .modal.open { display: flex; }
@@ -42,10 +43,9 @@
   .modal-buttons { display: flex; gap: 0.5rem; margin-top: 1rem; }
   .modal button { padding: 0.5rem 1rem; border-radius: 6px; border: 1px solid #e5e7eb; background: #fff; cursor: pointer; }
   .modal button.primary { background: #1d4ed8; color: #fff; border-color: #1d4ed8; }
-  .anfrage-btn { position: absolute; bottom: 12px; right: 12px; z-index: 1000; background: #1d4ed8; color: #fff; border: none; border-radius: 8px; padding: 0.6rem 1rem; font-size: 0.9rem; cursor: pointer; box-shadow: 0 2px 8px rgba(0,0,0,.15); }
+  .anfrage-btn { position: absolute; bottom: 56px; right: 12px; z-index: 1000; background: #1d4ed8; color: #fff; border: none; border-radius: 8px; padding: 0.6rem 1rem; font-size: 0.9rem; cursor: pointer; box-shadow: 0 2px 8px rgba(0,0,0,.15); }
 
 </style>
-<script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>
 </head>
 <body>
 <header>
@@ -58,9 +58,7 @@
 <div class="panel">
   <h3>Layer</h3>
   <label class="layer-item"><input type="checkbox" id="ly-flood"> Hochwasser HQ100 (NRW)</label>
-  <label class="layer-item"><input type="checkbox" id="ly-flood-by"> Hochwasser HQ100 (Bayern)</label>
   <label class="layer-item"><input type="checkbox" id="ly-quake"> Erdbebenzonen (NRW)</label>
-  <label class="layer-item"><input type="checkbox" id="ly-quake-rlp"> Erdbebenzonen (RLP)</label>
   <label class="layer-item"><input type="checkbox" id="ly-quake-eu"> Erdbebengefährdung (Europa)</label>
   <label class="layer-item"><input type="checkbox" id="ly-nuclear"> Nukleare Standorte</label>
   <label class="layer-item"><input type="checkbox" id="ly-airports"> Flughäfen</label>
@@ -73,7 +71,7 @@
   <label class="layer-item"><input type="checkbox" id="ly-stoerfall"> Störfallbetriebe (Auswahl)</label>
   <select id="stoer-filter" style="margin:0.3rem 0 0.5rem 1.2rem;font-size:0.8rem;"><option value="alle">Alle</option><option value="obere">Nur obere Klasse</option></select>
   <div id="dynamic-legend" class="legend" style="display:none; margin-top:1rem;"></div>
-  <p class="hint"><a href="hilfe.html" target="_blank">Hilfe <a href="hilfe.html" target="_blank">Hilfe & Legenden</a> Legenden</a> · <a href="status.html" target="_blank">WMS-Status</a> · Orientierungshilfe, keine amtliche Auskunft.</p>
+  <p class="hint"><a href="hilfe.html" target="_blank">Hilfe & Legenden</a> · <a href="status.html" target="_blank">WMS-Status</a><br>Orientierungshilfe, keine amtliche Auskunft.</p>
 </div>
 
 
@@ -91,7 +89,7 @@
       <input type="email" name="email" maxlength="254" autocomplete="email" required>
       <label>Firma (optional)</label>
       <input type="text" name="firma" maxlength="120" autocomplete="organization">
-      <div class="cf-turnstile" data-sitekey="0x4AAAAAAHK7e5DToCZzRxIa"></div>
+      <div id="turnstile-box"></div>
       <p class="disclaimer">
         Wir verarbeiten Ihre Angaben, um Ihre Anfrage zu bearbeiten und zu beantworten. Wir bemühen uns, zeitnah mit einer Einschätzung auf Sie zurückzukommen. Weitere Informationen in unserer <a href="https://guardxpert.de/datenschutzerklaerung-2/" target="_blank" rel="noopener">Datenschutzerklärung</a>.
       </p>
@@ -114,13 +112,27 @@
 
 
 <script>
+// Turnstile erst laden, wenn das Formular geöffnet wird
+let tsId = null, tsLoading = false;
+function renderTurnstile() {
+  tsId = turnstile.render('#turnstile-box', { sitekey: '0x4AAAAAAHK7e5DToCZzRxIa', language: 'de' });
+}
+function resetTurnstile() { if (tsId !== null) turnstile.reset(tsId); }
+function loadTurnstile() {
+  if (tsId !== null) return resetTurnstile();
+  if (tsLoading) return;
+  tsLoading = true;
+  const s = document.createElement('script');
+  s.src = 'https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit&onload=renderTurnstile';
+  s.async = true;
+  s.onerror = () => { tsLoading = false; s.remove(); alert('Der Spam-Schutz konnte nicht geladen werden. Bitte erneut versuchen oder an info@guardxpert.de schreiben.'); };
+  document.head.appendChild(s);
+}
 function openAnfrage() {
   const search = document.getElementById('search');
-  document.getElementById('anfrage-adresse').value = search?.value || '';
+  document.getElementById('anfrage-adresse').value = (search?.value || '').slice(0, 200);
   document.getElementById('anfrage-modal').classList.add('open');
-  if (window.turnstile) {
-    turnstile.reset();
-  }
+  loadTurnstile();
 }
 function closeAnfrage() {
   document.getElementById('anfrage-modal').classList.remove('open');
@@ -129,6 +141,7 @@ document.getElementById('anfrage-form').addEventListener('submit', async (e) => 
   e.preventDefault();
   const form = e.target;
   const data = new FormData(form);
+  if (!data.get('cf-turnstile-response')) { alert('Der Spam-Schutz wird noch geprüft. Bitte einen Moment warten.'); return; }
   const btn = form.querySelector('button[type=submit]');
   btn.disabled = true;
   btn.textContent = 'Sende…';
@@ -141,19 +154,20 @@ document.getElementById('anfrage-form').addEventListener('submit', async (e) => 
       form.reset();
     } else {
       alert(json.error || 'Fehler beim Senden');
-      if (window.turnstile) turnstile.reset();
+      resetTurnstile();
     }
   } catch {
     alert('Netzwerkfehler. Bitte erneut versuchen.');
-    if (window.turnstile) turnstile.reset();
+    resetTurnstile();
   }
   btn.disabled = false;
   btn.textContent = 'Anfrage senden';
 });
 </script>
 
-<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script src="vendor/leaflet/leaflet.js"></script>
 <script src="layers.js"></script>
-<script src="app.js"></script>
+<script src="services.js?v=2"></script>
+<script src="app.js?v=2"></script>
 </body>
 </html>
