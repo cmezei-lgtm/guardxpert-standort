@@ -119,6 +119,9 @@ function openAnfrage() {
   const search = document.getElementById('search');
   document.getElementById('anfrage-adresse').value = search?.value || '';
   document.getElementById('anfrage-modal').classList.add('open');
+  if (window.turnstile) {
+    turnstile.reset();
+  }
 }
 function closeAnfrage() {
   document.getElementById('anfrage-modal').classList.remove('open');
