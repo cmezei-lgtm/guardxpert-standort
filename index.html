@@ -77,7 +77,7 @@
 </div>
 
 
-<button class="anfrage-btn" onclick="openAnfrage()" style="display:none;">Standortanalyse anfragen</button>
+<button class="anfrage-btn" onclick="openAnfrage()">Standortanalyse anfragen</button>
 
 <div class="modal" id="anfrage-modal">
   <div class="modal-content">
@@ -114,9 +114,6 @@
 
 
 <script>
-if (new URLSearchParams(location.search).has('anfragetest')) {
-  document.querySelector('.anfrage-btn').style.display = '';
-}
 function openAnfrage() {
   const search = document.getElementById('search');
   document.getElementById('anfrage-adresse').value = search?.value || '';
